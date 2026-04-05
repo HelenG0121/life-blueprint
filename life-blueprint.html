@@ -1,0 +1,3404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Blueprint OS · 我们的人生系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Ma+Shan+Zheng&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --rose:        #C9857A;
+  --rose-light:  #F2D9D5;
+  --rose-pale:   #FAF0EE;
+  --sage:        #7A9E8E;
+  --sage-light:  #C8DDD6;
+  --sage-pale:   #EFF5F2;
+  --cream:       #F8F4ED;
+  --cream-deep:  #EDE7DA;
+  --slate:       #2D3142;
+  --slate-mid:   #5A6275;
+  --slate-light: #9AA0B0;
+  --slate-pale:  #F0F1F4;
+  --gold:        #C9A96E;
+  --gold-light:  #E8C98A;
+  --gold-pale:   #F9F0E1;
+  --sky:         #6B9ECF;
+  --sky-pale:    #EBF3FB;
+  --violet:      #8B7FBD;
+  --violet-pale: #F0EFF7;
+
+  --font-serif:  'Noto Serif SC', serif;
+  --font-sans:   'DM Sans', -apple-system, sans-serif;
+
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   20px;
+  --radius-xl:   28px;
+
+  --shadow-sm:   0 2px 8px rgba(45,49,66,0.06);
+  --shadow-md:   0 4px 20px rgba(45,49,66,0.10);
+  --shadow-lg:   0 8px 40px rgba(45,49,66,0.14);
+
+  --transition:  0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--cream);
+  color: var(--slate);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+input, textarea, select { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app-shell { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.site-header {
+  background: rgba(248,244,237,0.85);
+  border-bottom: 1px solid var(--cream-deep);
+  padding: 0 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--gold-light) 100%);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.logo-text { font-family: var(--font-serif); font-size: 17px; font-weight: 600; letter-spacing: 0.02em; }
+.logo-sub { font-size: 11px; color: var(--slate-light); font-weight: 300; letter-spacing: 0.05em; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ============================================================
+   NAV TABS
+   ============================================================ */
+.nav-tabs {
+  background: rgba(248,244,237,0.90);
+  border-bottom: 1px solid var(--cream-deep);
+  padding: 0 32px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 64px;
+  z-index: 99;
+  backdrop-filter: blur(8px);
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tabs-inner { max-width: 1200px; margin: 0 auto; display: flex; }
+.nav-tab {
+  display: flex; align-items: center; gap: 7px;
+  padding: 13px 20px;
+  font-size: 14px; font-weight: 500;
+  color: var(--slate-light);
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nav-tab:hover { color: var(--slate-mid); }
+.nav-tab.active { color: var(--rose); border-bottom-color: var(--rose); }
+
+/* ============================================================
+   MAIN
+   ============================================================ */
+.main-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 32px 80px;
+  width: 100%;
+}
+.page { display: none; }
+.page.active { display: block; }
+
+/* ============================================================
+   SECTION UTILS
+   ============================================================ */
+.section-header { margin-bottom: 28px; }
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 26px; font-weight: 600;
+  color: var(--slate); line-height: 1.3;
+  margin-bottom: 6px;
+}
+.section-sub { font-size: 14px; color: var(--slate-light); }
+.section-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--rose);
+  margin-bottom: 6px;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: white;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--cream-deep);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+.card + .card { margin-top: 20px; }
+.card-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 15px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-desc { font-size: 13px; color: var(--slate-light); margin-top: 3px; margin-bottom: 0; }
+
+/* ============================================================
+   GRID
+   ============================================================ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+.form-label {
+  display: block;
+  font-size: 11px; font-weight: 600;
+  color: var(--slate-mid);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.form-input {
+  width: 100%; padding: 9px 13px;
+  border: 1px solid var(--cream-deep);
+  border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--slate);
+  background: var(--cream);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+.form-input:focus {
+  border-color: var(--rose-light);
+  box-shadow: 0 0 0 3px rgba(201,133,122,0.12);
+  background: white;
+}
+.form-textarea { resize: vertical; min-height: 110px; line-height: 1.7; }
+.form-group { margin-bottom: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-hint { font-size: 12px; color: var(--slate-light); margin-top: 4px; }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500;
+  transition: all var(--transition);
+  cursor: pointer; border: none;
+}
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+.btn-xs { padding: 4px 10px; font-size: 12px; }
+.btn-rose { background: var(--rose); color: white; }
+.btn-rose:hover { background: #b87268; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.btn-sage { background: var(--sage); color: white; }
+.btn-sage:hover { background: #6a8e7e; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.btn-gold { background: var(--gold); color: white; }
+.btn-gold:hover { background: #b89858; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.btn-violet { background: var(--violet); color: white; }
+.btn-violet:hover { background: #7a6eac; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.btn-outline { background: transparent; border: 1px solid var(--cream-deep); color: var(--slate-mid); }
+.btn-outline:hover { background: var(--cream-deep); color: var(--slate); }
+.btn-danger { background: #fee2e2; color: #dc2626; }
+.btn-danger:hover { background: #fecaca; }
+.btn-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--slate-mid); font-size: 15px;
+  transition: background var(--transition), color var(--transition);
+}
+.btn-icon:hover { background: var(--cream-deep); color: var(--slate); }
+
+/* ============================================================
+   BADGES / TAGS
+   ============================================================ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: all var(--transition);
+}
+.badge-rose { background: var(--rose-pale); color: var(--rose); }
+.badge-sage { background: var(--sage-pale); color: var(--sage); }
+.badge-gold { background: var(--gold-pale); color: var(--gold); }
+.badge-sky { background: var(--sky-pale); color: var(--sky); }
+.badge-violet { background: var(--violet-pale); color: var(--violet); }
+.badge-slate { background: var(--slate-pale); color: var(--slate-mid); }
+
+/* ============================================================
+   STAT CARDS
+   ============================================================ */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat-card {
+  background: white; border: 1px solid var(--cream-deep);
+  border-radius: var(--radius-md); padding: 18px;
+  text-align: center;
+}
+.stat-value {
+  font-family: var(--font-serif); font-size: 28px; font-weight: 700;
+  line-height: 1.1; margin-bottom: 4px;
+}
+.stat-label { font-size: 12px; color: var(--slate-light); }
+.stat-card.rose .stat-value { color: var(--rose); }
+.stat-card.sage .stat-value { color: var(--sage); }
+.stat-card.gold .stat-value { color: var(--gold); }
+.stat-card.sky .stat-value { color: var(--sky); }
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider { height: 1px; background: var(--cream-deep); margin: 20px 0; }
+
+/* ============================================================
+   VALUE GRID
+   ============================================================ */
+.value-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.value-card {
+  background: white;
+  border: 1.5px solid var(--cream-deep);
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  user-select: none;
+}
+.value-card:hover {
+  border-color: var(--sage);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.value-card.selected {
+  background: var(--sage-pale);
+  border-color: var(--sage);
+}
+.value-icon { font-size: 22px; margin-bottom: 4px; }
+.value-name { font-size: 12px; color: var(--slate); font-weight: 500; }
+.value-rank {
+  position: absolute; top: 5px; right: 7px;
+  font-size: 11px; font-weight: 700; color: var(--sage);
+}
+
+/* Draggable ranked value list */
+.value-ranked-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.value-ranked-list .ranked-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1.5px solid var(--sage-light);
+  border-radius: 20px;
+  padding: 5px 10px 5px 6px;
+  cursor: grab;
+  transition: all var(--transition);
+  user-select: none;
+  font-size: 13px;
+}
+.value-ranked-list .ranked-item:hover {
+  border-color: var(--sage);
+  box-shadow: 0 2px 8px rgba(122,158,142,0.2);
+}
+.value-ranked-list .ranked-item.dragging {
+  opacity: 0.4;
+  cursor: grabbing;
+}
+.value-ranked-list .ranked-item.drag-over {
+  border-color: var(--sage);
+  background: var(--sage-pale);
+}
+.value-ranked-list .rank-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sage);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.value-ranked-list .ranked-icon { font-size: 15px; }
+.value-ranked-list .ranked-name { font-weight: 500; color: var(--slate); }
+.value-ranked-list .ranked-remove {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cream-deep);
+  color: var(--slate-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all var(--transition);
+  border: none;
+  padding: 0;
+  line-height: 1;
+}
+.value-ranked-list .ranked-remove:hover { background: var(--rose); color: white; }
+
+/* Mood Picker */
+.mood-picker {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.mood-picker .mood-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.mood-picker .mood-btn:hover { border-color: var(--sage); background: var(--sage-pale); transform: scale(1.15); }
+.mood-picker .mood-btn.active { border-color: var(--sage); background: var(--sage-pale); transform: scale(1.15); }
+
+/* Timeline */
+.timeline-display {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+  padding-left: 12px;
+}
+.timeline-item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-left: 2px solid var(--cream-deep);
+}
+.timeline-item:first-child { border-left-color: var(--sage); }
+.timeline-item:last-child { border-left-color: transparent; }
+.timeline-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--cream-deep);
+  border: 2px solid var(--sage);
+  position: absolute;
+  left: -6px;
+  top: 14px;
+}
+.timeline-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sage);
+  min-width: 48px;
+  padding-top: 2px;
+  font-family: var(--font-serif);
+}
+.timeline-content {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--slate);
+}
+.timeline-mood { font-size: 14px; margin-left: 4px; }
+.timeline-remove {
+  background: none; border: none; cursor: pointer;
+  color: var(--slate-light); font-size: 11px;
+  padding: 2px 4px; border-radius: 4px;
+  transition: all var(--transition);
+  opacity: 0;
+}
+.timeline-item:hover .timeline-remove { opacity: 1; }
+.timeline-remove:hover { background: var(--rose-pale); color: var(--rose); }
+
+/* World Map - 手账风格 */
+.world-map-container {
+  width: 100%;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 14px, rgba(200,180,160,0.08) 14px, rgba(200,180,160,0.08) 15px),
+    repeating-linear-gradient(90deg, transparent, transparent 14px, rgba(200,180,160,0.08) 14px, rgba(200,180,160,0.08) 15px),
+    #fdfbf7;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 14px 0;
+  border: 2px solid var(--cream-deep);
+  position: relative;
+}
+.world-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+/* 大陆手绘风格 */
+.map-land path {
+  transition: all 0.3s ease;
+  stroke-dasharray: 4 2;
+}
+.map-land path.visited {
+  fill: var(--sage-light);
+  stroke: var(--sage);
+  stroke-width: 1.5;
+}
+/* 图钉样式 */
+.world-map-svg .pin {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+.world-map-svg .pin:hover {
+  transform: scale(1.15) rotate(-5deg);
+}
+.world-map-svg .pin-glow {
+  animation: pinPulse 2s ease-in-out infinite;
+}
+@keyframes pinPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+.map-pin-dot {
+  fill: var(--rose);
+  stroke: white;
+  stroke-width: 2.5;
+  filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.15));
+}
+.map-pin-inner {
+  fill: white;
+}
+.map-pin-label {
+  font-size: 11px;
+  fill: var(--slate);
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+  font-family: 'Caveat', cursive;
+}
+
+/* Travel Entries - 明信片/手账风格 */
+.travel-entry {
+  background: white;
+  border-radius: 4px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.08);
+  border: 1px solid #e8dcd0;
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.travel-entry:last-child { margin-bottom: 0; }
+.travel-entry:hover {
+  transform: rotate(-0.5deg) translateY(-3px);
+  box-shadow: 4px 6px 16px rgba(0,0,0,0.12);
+}
+/* 邮票角装饰 */
+.travel-entry::before {
+  content: "✦";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: #d4c4b0;
+  font-size: 10px;
+  z-index: 2;
+}
+.travel-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+.travel-entry-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--slate);
+  font-family: 'Ma Shan Zheng', cursive;
+}
+.travel-entry-date {
+  font-size: 13px;
+  color: var(--slate-light);
+  margin-top: 2px;
+  font-family: 'Caveat', cursive;
+}
+.travel-entry-actions { display: flex; gap: 6px; align-items: center; }
+.travel-entry-notes {
+  font-size: 13px;
+  color: var(--slate-mid);
+  line-height: 1.6;
+  margin-bottom: 8px;
+  font-family: 'Caveat', cursive;
+  font-size: 15px;
+}
+/* 明信片照片 */
+.travel-photos {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.travel-photo {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 3px solid #fdfbf7;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  box-shadow: 1px 1px 4px rgba(0,0,0,0.1);
+}
+.travel-photo:hover {
+  transform: scale(1.08) rotate(-2deg);
+  box-shadow: 2px 3px 8px rgba(0,0,0,0.15);
+}
+.travel-photo-add {
+  width: 70px;
+  height: 70px;
+  border-radius: 2px;
+  border: 2px dashed #d4c4b0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  color: #8b7355;
+  background: #fdfbf7;
+  transition: all 0.3s ease;
+  font-family: 'Caveat', cursive;
+}
+.travel-photo-add:hover {
+  border-color: var(--sage);
+  color: var(--sage);
+  background: var(--sage-pale);
+  transform: rotate(-2deg);
+}
+
+/* Travel badge colors */
+.badge-sky { background: var(--sky-pale); color: var(--sky); }
+
+/* ============================================================
+   LIST ITEMS
+   ============================================================ */
+.list-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 0; border-bottom: 1px solid var(--cream-deep);
+}
+.list-item:last-child { border-bottom: none; }
+.list-item-check {
+  width: 20px; height: 20px; flex-shrink: 0;
+  border: 2px solid var(--cream-deep); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all var(--transition); margin-top: 1px;
+}
+.list-item-check.checked { background: var(--sage); border-color: var(--sage); color: white; }
+.list-item-body { flex: 1; }
+.list-item-title { font-size: 14px; line-height: 1.5; }
+.list-item-title.done { text-decoration: line-through; color: var(--slate-light); }
+.list-item-meta { font-size: 12px; color: var(--slate-light); margin-top: 3px; }
+.list-item-actions { display: flex; gap: 4px; opacity: 0; transition: opacity var(--transition); }
+.list-item:hover .list-item-actions { opacity: 1; }
+.list-action-btn {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--slate-light);
+  transition: all var(--transition);
+}
+.list-action-btn:hover { background: var(--cream-deep); color: var(--slate); }
+.list-action-btn.del:hover { background: #fee2e2; color: #dc2626; }
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty-state { text-align: center; padding: 32px 20px; color: var(--slate-light); }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty-text { font-size: 13px; }
+
+/* ============================================================
+   RUNWAY HERO
+   ============================================================ */
+.runway-hero {
+  background: linear-gradient(135deg, var(--slate) 0%, #3d4461 100%);
+  border-radius: var(--radius-xl); padding: 40px;
+  color: white; text-align: center;
+  margin-bottom: 24px; position: relative; overflow: hidden;
+}
+.runway-hero::before {
+  content: ''; position: absolute; top: -50px; right: -50px;
+  width: 200px; height: 200px;
+  background: rgba(201,133,122,0.12); border-radius: 50%;
+}
+.runway-hero::after {
+  content: ''; position: absolute; bottom: -40px; left: -40px;
+  width: 160px; height: 160px;
+  background: rgba(122,158,142,0.10); border-radius: 50%;
+}
+.runway-number {
+  font-family: var(--font-serif); font-size: 84px; font-weight: 700; line-height: 1;
+  background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.75) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; position: relative; z-index: 1;
+}
+.runway-unit { font-size: 18px; opacity: 0.65; margin-top: 6px; position: relative; z-index: 1; }
+.runway-status {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+  padding: 6px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 500; position: relative; z-index: 1;
+  background: rgba(255,255,255,0.12);
+}
+
+/* ============================================================
+   MONTHLY CALENDAR GRID
+   ============================================================ */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+}
+.month-cell {
+  border-radius: var(--radius-sm);
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 11px;
+  cursor: default;
+  border: 2px solid transparent;
+  transition: all var(--transition);
+  min-height: 60px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
+}
+.month-cell.current {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 2px rgba(201,133,122,0.2);
+}
+.month-cell.has-income { background: var(--sage-pale); }
+.month-cell.has-expense { background: var(--rose-pale); }
+.month-cell.has-both { background: var(--gold-pale); }
+.month-name { font-weight: 600; color: var(--slate-mid); font-size: 11px; }
+.month-balance { font-family: var(--font-serif); font-size: 13px; font-weight: 600; }
+.month-balance.pos { color: var(--sage); }
+.month-balance.neg { color: var(--rose); }
+
+/* ============================================================
+   ASSET TYPE GROUPS
+   ============================================================ */
+.asset-group { margin-bottom: 16px; }
+.asset-group-title {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--slate-light);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.asset-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--cream-deep);
+}
+.asset-row:last-child { border-bottom: none; }
+.asset-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.asset-info { flex: 1; min-width: 0; }
+.asset-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asset-type-label { font-size: 11px; color: var(--slate-light); }
+.asset-amount { font-family: var(--font-serif); font-size: 15px; font-weight: 600; flex-shrink: 0; }
+
+/* ============================================================
+   SUMMARY TABLE
+   ============================================================ */
+.summary-table { width: 100%; border-collapse: collapse; }
+.summary-table th, .summary-table td {
+  padding: 10px 12px; text-align: right;
+  font-size: 13px; border-bottom: 1px solid var(--cream-deep);
+}
+.summary-table th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate-light); text-align: right; }
+.summary-table th:first-child, .summary-table td:first-child { text-align: left; }
+.summary-table tr:last-child td { border-bottom: none; }
+.summary-table .total-row td { font-weight: 600; font-family: var(--font-serif); }
+.summary-table .pos { color: var(--sage); }
+.summary-table .neg { color: var(--rose); }
+
+/* ============================================================
+   GOALS SECTION SYSTEM
+   ============================================================ */
+.goal-section {
+  margin-bottom: 32px;
+}
+.goal-section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+}
+.goal-section-title {
+  font-family: var(--font-serif); font-size: 16px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.goal-section-count {
+  font-size: 12px; color: var(--slate-light); font-weight: 400; font-family: var(--font-sans);
+}
+.goal-card {
+  border: 1px solid var(--cream-deep);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  background: white;
+  margin-bottom: 12px;
+  transition: box-shadow var(--transition);
+}
+.goal-card:hover { box-shadow: var(--shadow-sm); }
+.goal-card.done { opacity: 0.75; }
+.goal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 12px; }
+.goal-title-wrap { flex: 1; min-width: 0; }
+.goal-title { font-size: 15px; font-weight: 500; color: var(--slate); }
+.goal-title.done { text-decoration: line-through; color: var(--slate-light); }
+.goal-desc { font-size: 12px; color: var(--slate-light); margin-top: 2px; }
+.goal-meta { font-size: 11px; color: var(--slate-light); margin-top: 4px; }
+.goal-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.goal-progress-wrap { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.goal-progress-bar { flex: 1; height: 6px; background: var(--cream-deep); border-radius: 99px; overflow: hidden; }
+.goal-progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+.goal-pct { font-family: var(--font-serif); font-size: 15px; font-weight: 700; min-width: 40px; text-align: right; }
+.milestone-entry {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 6px 0; border-bottom: 1px solid var(--cream-deep);
+}
+.milestone-entry:last-child { border-bottom: none; }
+.milestone-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--sage); flex-shrink: 0; margin-top: 6px;
+}
+.milestone-date { font-size: 11px; color: var(--slate-light); min-width: 56px; }
+.milestone-text { font-size: 13px; color: var(--slate-mid); flex: 1; }
+
+/* ============================================================
+   PRINCIPLE ITEMS (simplified)
+   ============================================================ */
+.principle-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--cream-deep); align-items: flex-start; }
+.principle-item:last-child { border-bottom: none; }
+.principle-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--rose-pale); color: var(--rose);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.principle-body { flex: 1; }
+.principle-text { font-size: 14px; line-height: 1.65; }
+
+/* ============================================================
+   REVIEW
+   ============================================================ */
+.review-seg {
+  border-left: 3px solid var(--cream-deep);
+  padding-left: 18px; margin-bottom: 18px;
+}
+.review-seg.rose { border-color: var(--rose); }
+.review-seg.sage { border-color: var(--sage); }
+.review-seg.gold { border-color: var(--gold); }
+.review-seg-title {
+  font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 8px; color: var(--slate-mid);
+}
+
+.yearly-review-item {
+  padding: 14px 0; border-bottom: 1px solid var(--cream-deep);
+}
+.yearly-review-item:last-child { border-bottom: none; }
+.yearly-review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+/* ============================================================
+   VISION SUB TABS
+   ============================================================ */
+.vision-sub-tabs {
+  display: flex; gap: 4px; background: var(--cream-deep);
+  border-radius: var(--radius-sm); padding: 3px; margin-bottom: 20px;
+}
+.vision-sub-tab {
+  flex: 1; padding: 7px 10px; border-radius: 6px;
+  font-size: 12px; font-weight: 500; color: var(--slate-mid);
+  text-align: center; cursor: pointer; transition: all var(--transition);
+}
+.vision-sub-tab.active { background: white; color: var(--slate); box-shadow: var(--shadow-sm); }
+.vision-panel { display: none; }
+.vision-panel.active { display: block; }
+
+/* ============================================================
+   GOAL CATEGORY TABS
+   ============================================================ */
+.goal-category-tabs {
+  display: flex; gap: 6px; margin-bottom: 24px; flex-wrap: wrap;
+}
+.goal-cat-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 500;
+  border: 2px solid var(--cream-deep);
+  color: var(--slate-mid);
+  transition: all var(--transition); cursor: pointer;
+}
+.goal-cat-tab:hover { border-color: var(--rose-light); background: var(--rose-pale); }
+.goal-cat-tab.active { border-color: var(--rose); background: var(--rose-pale); color: var(--rose); }
+
+/* ============================================================
+   AUTOSAVE INDICATOR
+   ============================================================ */
+.autosave-bar {
+  height: 3px; background: var(--cream-deep);
+  border-radius: 99px; overflow: hidden; margin-bottom: 24px;
+}
+.autosave-fill {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--sage), var(--gold));
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+.autosave-fill.saving { width: 70%; }
+.autosave-fill.done { width: 100%; }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(45,49,66,0.35);
+  backdrop-filter: blur(4px);
+  z-index: 1000; display: none;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: var(--radius-xl);
+  padding: 30px; width: 100%; max-width: 480px;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.22s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-title { font-family: var(--font-serif); font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+.modal-desc { font-size: 13px; color: var(--slate-light); margin-bottom: 22px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast-wrap {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  z-index: 2000; display: flex; flex-direction: column; align-items: center;
+  gap: 6px; pointer-events: none;
+}
+.toast {
+  background: var(--slate); color: white;
+  padding: 9px 18px; border-radius: 20px;
+  font-size: 13px; box-shadow: var(--shadow-md);
+  animation: toastIn 0.25s ease; pointer-events: none;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+.progress-wrap { height: 6px; background: var(--cream-deep); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+.prog-rose { background: linear-gradient(90deg, var(--rose-light), var(--rose)); }
+.prog-sage { background: linear-gradient(90deg, var(--sage-light), var(--sage)); }
+.prog-gold { background: linear-gradient(90deg, #e8c98a, var(--gold)); }
+
+/* ============================================================
+   INPUT UTILS
+   ============================================================ */
+input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; background: var(--cream-deep); border-radius: 2px; outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--rose); border-radius: 50%; cursor: pointer; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input[type=number] { -moz-appearance: textfield; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .site-header, .nav-tabs { padding: 0 16px; }
+  .main-content { padding: 24px 16px 80px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .section-title { font-size: 21px; }
+  .runway-number { font-size: 56px; }
+  .runway-hero { padding: 28px 20px; }
+  .card { padding: 20px; }
+  .modal { padding: 22px; }
+  .month-grid { grid-template-columns: repeat(6, 1fr); }
+  .form-row { grid-template-columns: 1fr; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .month-grid { grid-template-columns: repeat(4, 1fr); }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.text-rose { color: var(--rose); }
+.text-sage { color: var(--sage); }
+.text-gold { color: var(--gold); }
+.text-muted { color: var(--slate-light); }
+.font-serif { font-family: var(--font-serif); }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.flex { display: flex; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.fw-600 { font-weight: 600; }
+
+/* Checklist items (for bucket list / experiences) */
+.check-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 0; border-bottom: 1px solid var(--cream-deep);
+}
+.check-item:last-child { border-bottom: none; }
+.check-item-body { flex: 1; font-size: 14px; line-height: 1.5; }
+.check-item-body.checked { text-decoration: line-through; color: var(--slate-light); }
+.check-item-meta { font-size: 12px; color: var(--slate-light); margin-top: 2px; }
+.check-item-actions { display: flex; gap: 4px; opacity: 0; transition: opacity var(--transition); }
+.check-item:hover .check-item-actions { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app-shell>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">💑</div>
+      <div>
+        <div class="logo-text">Life Blueprint OS</div>
+        <div class="logo-sub">我们的人生系统</div>
+      </div>
+    </div>
+    <div class="header-actions" style="gap:8px;">
+      <button class="btn btn-sm btn-outline" onclick="exportData()" title="导出数据备份" style="display:flex;align-items:center;gap:4px;">
+        📤 导出
+      </button>
+      <label class="btn btn-sm btn-outline" style="cursor:pointer;display:flex;align-items:center;gap:4px;">
+        📥 导入<input type="file" accept=".json" style="display:none" onchange="importData(event)">
+      </label>
+      <button class="btn btn-sm" onclick="showBackupList()" title="查看备份历史" style="background:var(--gold-pale);color:var(--gold);border:1px solid var(--gold-light);display:flex;align-items:center;gap:4px;">
+        📦 备份
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-tabs">
+  <div class="nav-tabs-inner">
+    <button class="nav-tab active" onclick="switchTab('vision')" data-tab="vision"><span>✨</span> 愿景</button>
+    <button class="nav-tab" onclick="switchTab('principles')" data-tab="principles"><span>⚖️</span> 原则与复盘</button>
+    <button class="nav-tab" onclick="switchTab('finance')" data-tab="finance"><span>💰</span> 财务</button>
+    <button class="nav-tab" onclick="switchTab('goals')" data-tab="goals"><span>🎯</span> 人生目标</button>
+    <button class="nav-tab" onclick="switchTab('travel')" data-tab="travel"><span>🌍</span> 旅行地图</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+<div class="main-content">
+
+<!-- ============================
+     PAGE: VISION
+     ============================ -->
+<section class="page active" id="page-vision">
+
+  <!-- Mission -->
+  <div class="card" style="border-color: var(--rose-light); background: var(--rose-pale);">
+    <div class="card-title"><span>💌</span> 使命宣言</div>
+    <div class="card-desc">一两句话，说清楚你们在一起最重要的意义。</div>
+    <textarea class="form-input form-textarea" id="f-mission" placeholder="我们选择共同生活，是为了彼此成为更好的人，也为了创造属于我们自己的故事……" rows="3" oninput="autoSave()"></textarea>
+  </div>
+
+  <!-- Values -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-title"><span>🧭</span> 价值观矩阵</div>
+    <div class="card-desc">选出最重要的 3-5 个，排在前面的权重最高。</div>
+    <div class="value-grid" id="value-grid"></div>
+    <div class="divider"></div>
+    <div id="selected-values-display" class="value-ranked-list"></div>
+  </div>
+
+  <!-- Ten-Year Vision -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-title"><span>🔭</span> 十年后的我们</div>
+    <div class="card-desc">用"典型的一天"来写，不是口号，是细节：几点、在哪、做什么、什么心情。</div>
+
+    <div class="vision-sub-tabs">
+      <div class="vision-sub-tab active" onclick="switchSub(this, 'vp-morning')">🌅 典型的一天</div>
+      <div class="vision-sub-tab" onclick="switchSub(this, 'vp-work')">💼 事业与创造</div>
+      <div class="vision-sub-tab" onclick="switchSub(this, 'vp-home')">🏠 家的样子</div>
+      <div class="vision-sub-tab" onclick="switchSub(this, 'vp-us')">💑 我们之间</div>
+    </div>
+
+    <div class="vision-panel active" id="vp-morning">
+      <div class="form-group">
+        <div class="flex-between" style="margin-bottom:8px">
+          <label class="form-label" style="margin:0">从清晨开始，描述一个典型的早晨</label>
+          <div class="mood-picker" data-field="moodMorning"></div>
+        </div>
+        <textarea class="form-input form-textarea" id="f-vision-morning" placeholder="十年后的一个周六早晨，几点自然醒来？在哪个城市？第一件事做什么？早餐吃什么？什么情绪状态下开始这一天？" oninput="autoSave()"></textarea>
+      </div>
+      <div class="form-group" style="margin-top:16px">
+        <div class="flex-between" style="margin-bottom:8px">
+          <label class="form-label" style="margin:0">⏰ 典型一天时间线</label>
+          <button class="btn btn-outline btn-xs" onclick="openModal('modal-timeline')">+ 添加时间点</button>
+        </div>
+        <div id="timeline-display"></div>
+      </div>
+    </div>
+
+    <div class="vision-panel" id="vp-work">
+      <div class="form-group">
+        <div class="flex-between" style="margin-bottom:8px">
+          <label class="form-label" style="margin:0">💼 各自在做什么</label>
+          <div class="mood-picker" data-field="moodWork"></div>
+        </div>
+        <textarea class="form-input form-textarea" id="f-vision-work" placeholder="你们各自的工作/事业是什么？每天主要投入的是什么？有什么引以为豪的创造或成就？" oninput="autoSave()"></textarea>
+      </div>
+    </div>
+
+    <div class="vision-panel" id="vp-home">
+      <div class="form-group">
+        <div class="flex-between" style="margin-bottom:8px">
+          <label class="form-label" style="margin:0">🏠 家的样子</label>
+          <div class="mood-picker" data-field="moodHome"></div>
+        </div>
+        <textarea class="form-input form-textarea" id="f-vision-home" placeholder="住在哪里？家的布局、氛围是什么？周末会做什么？有什么家庭仪式或传统？" oninput="autoSave()"></textarea>
+      </div>
+    </div>
+
+    <div class="vision-panel" id="vp-us">
+      <div class="form-group">
+        <div class="flex-between" style="margin-bottom:8px">
+          <label class="form-label" style="margin:0">💑 我们之间</label>
+          <div class="mood-picker" data-field="moodUs"></div>
+        </div>
+        <textarea class="form-input form-textarea" id="f-vision-us" placeholder="相处模式是什么？各自的角色？有什么事是只有你们俩在一起时才会发生的？有什么小默契？" oninput="autoSave()"></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     PAGE: PRINCIPLES & REVIEW
+     ============================ -->
+<section class="page" id="page-principles">
+
+  <!-- ======== 原则 ======== -->
+  <div class="section-header">
+    <h1 class="section-title">原则 · 决策的锚点</h1>
+    <p class="section-sub">几条最重要的共识，遇到分歧时的参考依据。</p>
+  </div>
+
+  <div class="card">
+    <div class="flex-between" style="margin-bottom:20px">
+      <div class="card-title" style="margin-bottom:0"><span>🤝</span> 我们的原则</div>
+      <button class="btn btn-rose btn-sm" onclick="openModal('modal-principle')">+ 添加</button>
+    </div>
+    <div id="principles-list"></div>
+  </div>
+
+  <!-- ======== 月度复盘 ======== -->
+  <div style="margin-top:36px">
+    <div class="section-header">
+      <div class="section-eyebrow">Monthly Evolution</div>
+      <h2 class="section-title">月度复盘</h2>
+      <p class="section-sub">每月记录一次，自动保存。</p>
+    </div>
+
+    <div class="autosave-bar">
+      <div class="autosave-fill" id="review-save-bar"></div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:20px">
+        <div class="flex gap-8" style="align-items:center">
+          <button class="btn-icon" onclick="chgRevMonth(-1)">‹</button>
+          <span class="font-serif fw-600" id="rev-month-label" style="font-size:17px;min-width:130px;text-align:center"></span>
+          <button class="btn-icon" onclick="chgRevMonth(1)">›</button>
+        </div>
+        <span style="font-size:12px;color:var(--sage)" id="review-save-status"></span>
+      </div>
+      <div class="grid-2" style="gap:24px">
+        <div>
+          <div class="review-seg rose">
+            <div class="review-seg-title" style="color:var(--rose)">🌸 做到了什么</div>
+            <textarea class="form-input form-textarea" id="f-rev-achieve" placeholder="这个月完成了什么？经历了什么？成长了什么？" oninput="autoSaveReview()"></textarea>
+          </div>
+          <div class="review-seg sage" style="margin-top:18px">
+            <div class="review-seg-title" style="color:var(--sage)">🔍 哪里偏离了</div>
+            <textarea class="form-input form-textarea" id="f-rev-diverge" placeholder="什么没完成？客观原因是什么？不责备，只复盘。" oninput="autoSaveReview()"></textarea>
+          </div>
+        </div>
+        <div>
+          <div class="review-seg gold">
+            <div class="review-seg-title" style="color:var(--gold)">🎯 下月核心聚焦</div>
+            <textarea class="form-input form-textarea" id="f-rev-focus" placeholder="下个月只专注一件事，是什么？" oninput="autoSaveReview()"></textarea>
+          </div>
+          <div class="review-seg" style="border-color:var(--rose-light);margin-top:18px">
+            <div class="review-seg-title" style="color:var(--rose)">💗 感谢对方</div>
+            <textarea class="form-input form-textarea" id="f-rev-gratitude" placeholder="这个月，最想感谢对方的一件事……" oninput="autoSaveReview()"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Year summary -->
+    <div class="card" style="margin-top:20px">
+      <div class="card-title"><span>📆</span> 年度总览</div>
+      <div class="stat-row" style="margin-top:16px">
+        <div class="stat-card sage">
+          <div class="stat-value" id="rev-year-complete">0</div>
+          <div class="stat-label">已完成目标</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-value" id="rev-year-savings">¥0</div>
+          <div class="stat-label">年预估结余</div>
+        </div>
+        <div class="stat-card rose">
+          <div class="stat-value" id="rev-year-reviews">0</div>
+          <div class="stat-label">复盘次数</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="card" style="margin-top:20px">
+      <div class="card-title"><span>📚</span> 历史复盘</div>
+      <div id="rev-history"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     PAGE: FINANCE
+     ============================ -->
+<section class="page" id="page-finance">
+
+  <div class="section-header">
+    <h1 class="section-title">财务 · 生命燃料</h1>
+    <p class="section-sub">不是记账，是掌控感。每月更新一次，足够。</p>
+  </div>
+
+  <!-- Runway Hero -->
+  <div class="runway-hero">
+    <div style="font-size:12px;letter-spacing:0.1em;opacity:0.55;text-transform:uppercase;margin-bottom:6px">生存跑道</div>
+    <div class="runway-number" id="runway-num">--</div>
+    <div class="runway-unit">个月</div>
+    <div class="runway-status" id="runway-status" style="background:rgba(255,255,255,0.12)">请填写收入和支出</div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stat-row">
+    <div class="stat-card rose">
+      <div class="stat-value" id="stat-monthly-expense">¥0</div>
+      <div class="stat-label">月固定支出</div>
+    </div>
+    <div class="stat-card sage">
+      <div class="stat-value" id="stat-monthly-income">¥0</div>
+      <div class="stat-label">月总收入</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-value" id="stat-monthly-surplus">¥0</div>
+      <div class="stat-label">月净结余</div>
+    </div>
+    <div class="stat-card sky">
+      <div class="stat-value" id="stat-annual-surplus">¥0</div>
+      <div class="stat-label">年预估结余</div>
+    </div>
+  </div>
+
+  <!-- Monthly Calendar View -->
+  <div class="card">
+    <div class="card-title"><span>📅</span> 年度月度视图 <span style="font-size:12px;font-weight:400;color:var(--slate-light)">（当前年份收支预览）</span></div>
+    <div class="month-grid" id="month-grid" style="margin-top:14px"></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:20px">
+    <!-- Income -->
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div>
+          <div class="card-title" style="margin-bottom:0"><span>💵</span> 月收入</div>
+          <div style="font-size:12px;color:var(--slate-light);margin-top:3px">每月固定收入来源</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openModal('modal-income')">+ 添加</button>
+      </div>
+      <div id="income-list"></div>
+      <div class="divider"></div>
+      <div class="flex-between">
+        <span style="font-size:13px;font-weight:500;color:var(--slate-mid)">月收入合计</span>
+        <span class="font-serif fw-600" style="font-size:18px;color:var(--sage)" id="income-total">¥ 0</span>
+      </div>
+    </div>
+
+    <!-- Expenses -->
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div>
+          <div class="card-title" style="margin-bottom:0"><span>🧾</span> 月固定支出</div>
+          <div style="font-size:12px;color:var(--slate-light);margin-top:3px">仅记固定刚性支出</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openModal('modal-expense')">+ 添加</button>
+      </div>
+      <div id="expense-list"></div>
+      <div class="divider"></div>
+      <div class="flex-between">
+        <span style="font-size:13px;font-weight:500;color:var(--slate-mid)">月支出合计</span>
+        <span class="font-serif fw-600" style="font-size:18px;color:var(--rose)" id="expense-total">¥ 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assets Snapshot -->
+  <div class="card" style="margin-top:20px">
+    <div class="flex-between" style="margin-bottom:16px">
+      <div>
+        <div class="card-title" style="margin-bottom:0"><span>🏦</span> 资产快照</div>
+        <div style="font-size:12px;color:var(--slate-light);margin-top:3px">手动记录，不需要精确</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="openModal('modal-asset')">+ 添加资产</button>
+    </div>
+    <div id="assets-list"></div>
+    <div class="divider"></div>
+    <div class="flex-between" style="margin-bottom:6px">
+      <span style="font-size:13px;font-weight:500;color:var(--slate-mid)">流动资产</span>
+      <span class="font-serif fw-600" style="font-size:18px;color:var(--slate)" id="liquid-total">¥ 0</span>
+    </div>
+    <div class="flex-between">
+      <span style="font-size:13px;font-weight:500;color:var(--slate-mid)">总资产</span>
+      <span class="font-serif fw-600" style="font-size:18px;color:var(--sage)" id="all-total">¥ 0</span>
+    </div>
+  </div>
+
+  <!-- Target Runway -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-title"><span>🎯</span> 安全跑道目标</div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">设定你们的安全跑道目标</label>
+      <div style="display:flex;align-items:center;gap:14px">
+        <input type="range" id="f-target-runway" min="6" max="60" value="24" oninput="updateRunwayTarget(this.value)">
+        <span style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--slate);min-width:36px" id="target-display">24</span>
+        <span style="font-size:13px;color:var(--slate-light)">个月</span>
+      </div>
+    </div>
+    <div class="progress-wrap" style="margin-top:10px;height:10px">
+      <div class="progress-fill prog-sage" id="freedom-bar" style="width:0%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--slate-light);margin-top:6px">
+      <span>当前跑道</span>
+      <span id="freedom-label">-- / 24 个月</span>
+    </div>
+  </div>
+
+  <!-- Finance Notes -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-title"><span>📝</span> 财务备注</div>
+    <textarea class="form-input form-textarea" id="f-finance-notes" placeholder="记录重要背景、计划、决策……" style="min-height:90px" oninput="autoSave()"></textarea>
+  </div>
+</section>
+
+<!-- ============================
+     PAGE: GOALS
+     ============================ -->
+<section class="page" id="page-goals">
+
+  <div class="section-header">
+    <h1 class="section-title">人生目标体系</h1>
+    <p class="section-sub">从一辈子的必做到眼前想做的，全部放在一起。</p>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="goal-category-tabs">
+    <button class="goal-cat-tab active" onclick="switchGoalCat(this, 'bucket')" id="cat-bucket">
+      <span>🗺</span> 人生必做清单 <span id="cnt-bucket" style="font-size:11px;opacity:0.7"></span>
+    </button>
+    <button class="goal-cat-tab" onclick="switchGoalCat(this, 'longterm')" id="cat-longterm">
+      <span>🎯</span> 长期目标 <span id="cnt-longterm" style="font-size:11px;opacity:0.7"></span>
+    </button>
+    <button class="goal-cat-tab" onclick="switchGoalCat(this, 'shortterm')" id="cat-shortterm">
+      <span>🔥</span> 短期目标 <span id="cnt-shortterm" style="font-size:11px;opacity:0.7"></span>
+    </button>
+    <button class="goal-cat-tab" onclick="switchGoalCat(this, 'experiences')" id="cat-experiences">
+      <span>✨</span> 想尝试的事 <span id="cnt-experiences" style="font-size:11px;opacity:0.7"></span>
+    </button>
+  </div>
+
+  <!-- 人生必做清单 -->
+  <div id="goals-bucket" class="goals-panel active">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div>
+          <div class="card-title"><span>🗺</span> 人生必做清单</div>
+          <div class="card-desc">这辈子一定要完成的事，勾掉一个少一个。</div>
+        </div>
+        <button class="btn btn-rose btn-sm" onclick="openModal('modal-bucket')">+ 添加</button>
+      </div>
+      <div id="bucket-list"></div>
+    </div>
+  </div>
+
+  <!-- 长期目标 -->
+  <div id="goals-longterm" class="goals-panel">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div>
+          <div class="card-title"><span>🎯</span> 长期目标</div>
+          <div class="card-desc">1 年以上的人生目标，随时更新进度。</div>
+        </div>
+        <button class="btn btn-violet btn-sm" onclick="openModal('modal-longterm')">+ 添加</button>
+      </div>
+      <div id="longterm-list"></div>
+    </div>
+  </div>
+
+  <!-- 短期目标 -->
+  <div id="goals-shortterm" class="goals-panel">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div>
+          <div class="card-title"><span>🔥</span> 短期目标</div>
+          <div class="card-desc">今年或本季度想达成的事。</div>
+        </div>
+        <button class="btn btn-gold btn-sm" onclick="openModal('modal-shortterm')">+ 添加</button>
+      </div>
+      <div id="shortterm-list"></div>
+    </div>
+  </div>
+
+  <!-- 想尝试的事 -->
+  <div id="goals-experiences" class="goals-panel">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div>
+          <div class="card-title"><span>✨</span> 想尝试的事</div>
+          <div class="card-desc">一些想体验的想法，不一定实现，但想试试看。</div>
+        </div>
+        <button class="btn btn-sage btn-sm" onclick="openModal('modal-experiences')">+ 添加</button>
+      </div>
+      <div id="experiences-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================
+     PAGE: TRAVEL
+     ============================ -->
+<section class="page" id="page-travel">
+  <div class="section-header">
+    <h1 class="section-title" style="font-family:'Ma Shan Zheng', cursive;font-size:32px;">🌍 我的旅行地图</h1>
+    <p class="section-sub" style="font-family:'Caveat', cursive;font-size:18px;">记录每一次出发的故事 ✈</p>
+  </div>
+
+  <!-- World Map Card - 手账风格 -->
+  <div class="card" style="background:white;border-radius:4px;box-shadow:3px 3px 0 var(--cream-deep);border:1px solid #e8dcd0;position:relative;overflow:visible;">
+    <!-- 红色便签标签 -->
+    <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#e57373;color:white;padding:4px 20px;border-radius:2px;font-size:12px;letter-spacing:2px;box-shadow:1px 1px 2px rgba(0,0,0,0.1);white-space:nowrap;">🗺 世界足迹</div>
+
+    <div class="flex-between" style="margin:16px 0 12px;padding-top:8px;">
+      <div class="card-title" style="margin-bottom:0;font-family:'Ma Shan Zheng', cursive;font-size:22px;">
+        <span>📍</span> 已点亮 <span id="travel-count-badge" style="color:var(--sage);font-weight:600;">0</span> 个目的地
+      </div>
+    </div>
+
+    <!-- 世界地图 SVG - 精细版 -->
+    <div class="world-map-container" id="world-map-container">
+      <svg class="world-map-svg" id="world-map-svg" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg">
+        <!-- 精细世界地图 -->
+        <g class="map-land" fill="#f5e6d3" stroke="#c9a96e" stroke-width="1.5" stroke-dasharray="4 2">
+          <!-- 北美（更精细） -->
+          <path d="M 55,45 L 85,35 L 130,30 L 175,35 L 210,45 L 235,60 L 250,85 L 245,115 L 235,140 L 215,165 L 195,180 L 175,185 L 155,180 L 135,165 L 115,145 L 95,130 L 75,110 L 60,85 L 50,65 Z"/>
+          <path d="M 100,190 L 130,185 L 150,200 L 145,220 L 125,230 L 105,225 L 90,210 Z"/>
+          <path d="M 85,235 L 115,230 L 135,245 L 130,265 L 105,270 L 80,260 Z"/>
+
+          <!-- 南美（更精细） -->
+          <path d="M 165,230 L 195,225 L 225,235 L 245,260 L 250,290 L 245,320 L 230,350 L 210,375 L 185,385 L 165,375 L 150,350 L 145,310 L 150,270 L 155,245 Z"/>
+
+          <!-- 欧洲（更精细） -->
+          <path d="M 420,45 L 455,40 L 490,42 L 515,50 L 530,65 L 525,85 L 510,100 L 485,108 L 460,105 L 440,95 L 425,80 L 418,60 Z"/>
+          <path d="M 405,60 L 425,55 L 435,70 L 428,82 L 410,85 L 400,75 Z"/>
+          <path d="M 505,95 L 530,90 L 545,100 L 540,115 L 520,120 L 500,112 Z"/>
+
+          <!-- 非洲（更精细） -->
+          <path d="M 420,115 L 460,110 L 500,112 L 535,125 L 545,155 L 540,190 L 530,225 L 510,260 L 485,285 L 455,295 L 425,285 L 405,260 L 400,220 L 405,175 L 410,140 Z"/>
+
+          <!-- 亚洲（更精细） -->
+          <path d="M 540,40 L 590,35 L 640,38 L 690,45 L 730,60 L 765,85 L 785,115 L 790,150 L 780,185 L 755,215 L 710,230 L 655,235 L 600,225 L 555,205 L 535,170 L 530,130 L 535,85 Z"/>
+          <!-- 亚洲次大陆 -->
+          <path d="M 605,175 L 645,170 L 665,195 L 655,230 L 625,240 L 600,225 Z"/>
+          <!-- 东南亚 -->
+          <path d="M 710,230 L 745,225 L 765,250 L 755,280 L 725,290 L 700,275 Z"/>
+          <!-- 日本 -->
+          <path d="M 810,85 L 835,80 L 848,100 L 845,125 L 830,135 L 815,125 L 808,105 Z"/>
+          <path d="M 820,145 L 840,140 L 852,158 L 845,175 L 825,178 L 815,165 Z"/>
+
+          <!-- 大洋洲 -->
+          <path d="M 760,310 L 800,305 L 835,315 L 850,345 L 840,380 L 810,395 L 775,390 L 755,365 L 752,335 Z"/>
+          <path d="M 865,355 L 895,350 L 910,370 L 905,395 L 880,405 L 858,395 L 855,375 Z"/>
+
+          <!-- 新西兰 -->
+          <path d="M 905,385 L 920,380 L 928,400 L 922,420 L 905,425 Z"/>
+        </g>
+
+        <!-- 大陆标签 -->
+        <g class="map-labels" font-family="'Caveat', cursive" font-size="14" fill="#8b7355" text-anchor="middle">
+          <text x="145" y="110">北美</text>
+          <text x="190" y="310">南美</text>
+          <text x="465" y="80">欧洲</text>
+          <text x="470" y="210">非洲</text>
+          <text x="655" y="140">亚洲</text>
+          <text x="800" y="355">澳洲</text>
+          <text x="830" y="115">日本</text>
+          <text x="418" y="78">英国</text>
+          <text x="912" y="410">新西兰</text>
+        </g>
+
+        <!-- 航线连接（虚线） -->
+        <g id="flight-paths" opacity="0.5">
+          <!-- 航线由 JS 动态生成 -->
+        </g>
+
+        <!-- 图钉标记 -->
+        <g id="map-pins"></g>
+      </svg>
+    </div>
+
+    <div class="flex-between" style="align-items:center;margin-top:12px;">
+      <div style="font-size:13px;color:var(--slate-light);font-family:'Caveat', cursive;">
+        ✏️ 点击地图添加足迹，或下方添加记录
+      </div>
+      <button class="btn btn-sky btn-sm" onclick="openModal('modal-travel')" style="background:#fff9e6;color:#c9a227;border:2px dashed #d4a84b;font-family:'Caveat', cursive;font-size:16px;">
+        📌 添加目的地
+      </button>
+    </div>
+  </div>
+
+  <!-- Travel Entries List - 明信片风格 -->
+  <div class="card" style="margin-top:24px;background:white;border-radius:4px;box-shadow:3px 3px 0 var(--cream-deep);border:1px solid #e8dcd0;">
+    <div class="card-title" style="font-family:'Ma Shan Zheng', cursive;font-size:24px;border-bottom:2px dashed var(--cream-deep);padding-bottom:10px;margin-bottom:16px;">
+      📸 旅行记录
+    </div>
+    <div id="travel-list"></div>
+  </div>
+</section>
+
+</div><!-- main-content -->
+</main>
+
+</div><!-- app-shell -->
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+<!-- Principle -->
+<div class="modal-overlay" id="modal-principle">
+  <div class="modal">
+    <div class="modal-title">添加原则</div>
+    <div class="modal-desc">把你们的共识写下来，越简单越好。</div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">原则内容</label>
+      <textarea class="form-input form-textarea" id="m-p-text" rows="3" placeholder="例：任何大额消费需要两人都同意。"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-principle')">取消</button>
+      <button class="btn btn-rose" onclick="addPrinciple()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Income -->
+<div class="modal-overlay" id="modal-income">
+  <div class="modal">
+    <div class="modal-title">添加收入来源</div>
+    <div class="modal-desc">每月固定收入（工资、兼职、理财收益等）。</div>
+    <div class="form-group">
+      <label class="form-label">名称</label>
+      <input class="form-input" id="m-inc-name" placeholder="如：我的工资、配偶工资、理财收益……">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">月收入（¥）</label>
+        <input class="form-input" id="m-inc-amount" type="number" placeholder="15000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">所属</label>
+        <select class="form-input" id="m-inc-owner">
+          <option value="self">💃 我</option>
+          <option value="spouse">🕺 配偶</option>
+          <option value="joint">💑 共同</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-income')">取消</button>
+      <button class="btn btn-sage" onclick="addIncome()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense -->
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal">
+    <div class="modal-title">添加固定支出</div>
+    <div class="modal-desc">每月固定的刚性支出。</div>
+    <div class="form-group">
+      <label class="form-label">名称</label>
+      <input class="form-input" id="m-exp-name" placeholder="如：房租、房贷、伙食费、保险……">
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">月金额（¥）</label>
+      <input class="form-input" id="m-exp-amount" type="number" placeholder="5000">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-expense')">取消</button>
+      <button class="btn btn-rose" onclick="addExpense()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Asset -->
+<div class="modal-overlay" id="modal-asset">
+  <div class="modal">
+    <div class="modal-title">添加资产</div>
+    <div class="modal-desc">快照式记录，不需要精确到分。</div>
+    <div class="form-group">
+      <label class="form-label">账户/资产名称</label>
+      <input class="form-input" id="m-ast-name" placeholder="如：招行活期、沪深300基金、公积金账户……">
+    </div>
+    <div class="form-group">
+      <label class="form-label">类型</label>
+      <select class="form-input" id="m-ast-type">
+        <option value="cash">💵 现金/活期（流动）</option>
+        <option value="fund">📈 基金/股票（流动）</option>
+        <option value="bond">🏛 债券/理财（流动）</option>
+        <option value="housing_fund">🏦 公积金（专项）</option>
+        <option value="insurance">🛡 保险现金价值（流动）</option>
+        <option value="property">🏠 不动产（非流动）</option>
+        <option value="debt">⚠️ 负债/贷款</option>
+        <option value="other">📦 其他</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">当前价值（¥）</label>
+      <input class="form-input" id="m-ast-amount" type="number" placeholder="100000">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-asset')">取消</button>
+      <button class="btn btn-rose" onclick="addAsset()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Update Progress -->
+<div class="modal-overlay" id="modal-goal-update">
+  <div class="modal">
+    <div class="modal-title" id="modal-gu-title">更新进度</div>
+    <div class="modal-desc">记录这次更新和当前进度。</div>
+    <div class="form-group">
+      <label class="form-label">进度（%）</label>
+      <input class="form-input" id="m-gu-pct" type="number" min="0" max="100" placeholder="50">
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">记录这次更新（可选）</label>
+      <input class="form-input" id="m-gu-note" placeholder="如：签了合同，交了首付30万……">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-goal-update')">取消</button>
+      <button class="btn btn-gold" id="modal-gu-confirm" onclick="confirmGoalUpdate()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Done Confirm -->
+<div class="modal-overlay" id="modal-goal-done">
+  <div class="modal">
+    <div class="modal-title">🎉 标记为已完成</div>
+    <div class="modal-desc">这个目标已经实现了吗？</div>
+    <div class="form-group">
+      <label class="form-label">最终备注（可选）</label>
+      <input class="form-input" id="m-goal-done-note" placeholder="如：终于完成了，好开心！">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-goal-done')">还没</button>
+      <button class="btn btn-sage" onclick="confirmGoalDone()">是，已完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bucket Modal -->
+<div class="modal-overlay" id="modal-bucket">
+  <div class="modal">
+    <div class="modal-title">🗺 添加人生必做清单</div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">这件事是什么？</label>
+      <input class="form-input" id="m-bucket-title" placeholder="如：一起去冰岛看极光、登顶乞力马扎罗……">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-bucket')">取消</button>
+      <button class="btn btn-rose" onclick="addBucketItem()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Longterm Goal Modal -->
+<div class="modal-overlay" id="modal-longterm">
+  <div class="modal">
+    <div class="modal-title">🎯 添加长期目标</div>
+    <div class="form-group">
+      <label class="form-label">目标名称</label>
+      <input class="form-input" id="m-lt-title" placeholder="如：建立自己的工作室">
+    </div>
+    <div class="form-group">
+      <label class="form-label">描述（可选）</label>
+      <input class="form-input" id="m-lt-desc" placeholder="更多细节、为什么重要……">
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">初始进度（%）（可选）</label>
+      <input class="form-input" id="m-lt-pct" type="number" min="0" max="100" placeholder="0">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-longterm')">取消</button>
+      <button class="btn btn-violet" onclick="addLongtermGoal()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shortterm Goal Modal -->
+<div class="modal-overlay" id="modal-shortterm">
+  <div class="modal">
+    <div class="modal-title">🔥 添加短期目标</div>
+    <div class="form-group">
+      <label class="form-label">目标名称</label>
+      <input class="form-input" id="m-st-title" placeholder="如：完成马拉松半程">
+    </div>
+    <div class="form-group">
+      <label class="form-label">描述（可选）</label>
+      <input class="form-input" id="m-st-desc" placeholder="更多细节……">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">初始进度（%）</label>
+        <input class="form-input" id="m-st-pct" type="number" min="0" max="100" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">预计完成日期（可选）</label>
+        <input class="form-input" id="m-st-due" type="date" placeholder="选择日期">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-shortterm')">取消</button>
+      <button class="btn btn-gold" onclick="addShorttermGoal()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Experiences Modal -->
+<div class="modal-overlay" id="modal-experiences">
+  <div class="modal">
+    <div class="modal-title">✨ 添加想尝试的事</div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">想尝试什么？</label>
+      <input class="form-input" id="m-exp-title" placeholder="如：学冲浪、画油画、做木工……">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-experiences')">取消</button>
+      <button class="btn btn-sage" onclick="addExperience()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Travel Modal -->
+<div class="modal-overlay" id="modal-travel">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-title">🌍 添加旅行目的地</div>
+    <div class="form-group">
+      <label class="form-label">目的地名称</label>
+      <input class="form-input" id="m-travel-name" placeholder="如：日本东京、冰岛、巴黎……">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">出发时间</label>
+        <input class="form-input" id="m-travel-date" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">旅行类型</label>
+        <select class="form-input" id="m-travel-type">
+          <option value="city">🏙 城市</option>
+          <option value="nature">🏔 自然</option>
+          <option value="beach">🏖 海岛</option>
+          <option value="roadtrip">🚗 自驾</option>
+          <option value="adventure">⛺ 冒险</option>
+          <option value="cultural">🏛 文化</option>
+          <option value="other">✨ 其他</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">标注在地图上（选择地区）</label>
+      <select class="form-input" id="m-travel-region">
+        <option value="">— 不标注 —</option>
+        <option value="namerica">🌎 北美</option>
+        <option value="samerica">🌎 南美</option>
+        <option value="europe">🌍 欧洲</option>
+        <option value="africa">🌍 非洲</option>
+        <option value="asia">🌏 亚洲</option>
+        <option value="oceania">🌏 大洋洲</option>
+        <option value="japan">🏯 日本</option>
+        <option value="uk">🇬🇧 英国</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">记录这次旅行（可选）</label>
+      <textarea class="form-input form-textarea" id="m-travel-notes" rows="2" placeholder="有什么难忘的回忆？最印象深刻的瞬间？……"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-travel')">取消</button>
+      <button class="btn btn-sky" onclick="addTravelEntry()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Timeline Modal -->
+<div class="modal-overlay" id="modal-timeline">
+  <div class="modal">
+    <div class="modal-title">添加时间点</div>
+    <div class="modal-desc">记录十年后典型一天里的一个时刻。</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">时间</label>
+        <input class="form-input" id="m-tl-time" type="time" value="08:00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">心情</label>
+        <div class="mood-picker" id="mood-tl-picker" style="flex-wrap:wrap;gap:4px"></div>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">在做什么</label>
+      <input class="form-input" id="m-tl-content" placeholder="如：在阳台喝手冲咖啡，看日出">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-timeline')">取消</button>
+      <button class="btn btn-sage" onclick="addTimelineItem()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const DK = 'life_blueprint_v3';
+let S = {};
+
+function load() {
+  try { const x = localStorage.getItem(DK); if (x) S = JSON.parse(x); } catch(e) {}
+  S = deepMerge({
+    mission: '',
+    values: [],
+    visionMorning: '', visionWork: '', visionHome: '', visionUs: '',
+    moodMorning: '😊', moodWork: '💪', moodHome: '🏡', moodUs: '💗',
+    timeline: [],
+    principles: [],
+    incomes: [], expenses: [],
+    assets: [],
+    targetRunway: 24,
+    financeNotes: '',
+    // Goals
+    bucket: [],      // 人生必做清单
+    longterm: [],    // 长期目标
+    shortterm: [],   // 短期目标
+    experiences: [], // 想尝试的事
+    // Review
+    reviews: {},
+    curReview: '',
+    // Travel
+    travels: [],
+  }, S);
+}
+
+function deepMerge(base, over) {
+  const r = { ...base };
+  for (let k in over) {
+    if (over[k] && typeof over[k] === 'object' && !Array.isArray(over[k])) {
+      r[k] = deepMerge(base[k] || {}, over[k]);
+    } else {
+      r[k] = over[k];
+    }
+  }
+  return r;
+}
+
+function save() {
+  try { localStorage.setItem(DK, JSON.stringify(S)); } catch(e) {}
+}
+
+// ============================================================
+// AUTOSAVE
+// ============================================================
+let autoTimer = null;
+let reviewTimer = null;
+
+function autoSave() {
+  // Auto-save vision and other simple fields
+  const fieldMap = {
+    'f-mission': 'mission',
+    'f-vision-morning': 'visionMorning',
+    'f-vision-work': 'visionWork',
+    'f-vision-home': 'visionHome',
+    'f-vision-us': 'visionUs',
+    'f-finance-notes': 'financeNotes',
+  };
+  for (const [elId, key] of Object.entries(fieldMap)) {
+    const el = document.getElementById(elId);
+    if (el) S[key] = el.value;
+  }
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => { save(); showSaveFlash(); }, 600);
+}
+
+function showSaveFlash() {
+  const bar = document.getElementById('review-save-bar');
+  if (!bar) return;
+  bar.className = 'autosave-fill saving';
+  setTimeout(() => {
+    bar.className = 'autosave-fill done';
+    setTimeout(() => { bar.style.transition = 'width 0.6s ease'; bar.style.width = '0%'; }, 800);
+  }, 200);
+}
+
+function autoSaveReview() {
+  const key = getCurReviewKey();
+  if (!S.reviews[key]) S.reviews[key] = {};
+  S.reviews[key] = {
+    achieve: (document.getElementById('f-rev-achieve') || {}).value || '',
+    diverge: (document.getElementById('f-rev-diverge') || {}).value || '',
+    focus: (document.getElementById('f-rev-focus') || {}).value || '',
+    gratitude: (document.getElementById('f-rev-gratitude') || {}).value || '',
+  };
+  const statusEl = document.getElementById('review-save-status');
+  if (statusEl) statusEl.textContent = '保存中…';
+  clearTimeout(reviewTimer);
+  reviewTimer = setTimeout(() => {
+    save();
+    if (statusEl) statusEl.textContent = '✓ 已保存';
+    showSaveFlash();
+    updateReviewStats();
+    setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2000);
+  }, 600);
+}
+
+// ============================================================
+// EXPORT / IMPORT (增强版)
+// ============================================================
+const APP_VERSION = '1.0.0';
+const APP_NAME = 'life-blueprint';
+
+function exportData() {
+  // 创建带元数据的导出包
+  const exportData = {
+    _meta: {
+      app: APP_NAME,
+      version: APP_VERSION,
+      exportedAt: new Date().toISOString(),
+      dataVersion: Date.now() // 数据版本号，用于检测更新
+    },
+    ...S
+  };
+
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${APP_NAME}-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('✅ 数据已导出（已包含备份元数据）');
+}
+
+function previewImport(file) {
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+
+      // 验证数据格式
+      if (!data._meta || !data._meta.app || !data._meta.exportedAt) {
+        // 可能是旧格式的导出，尝试兼容处理
+        data._meta = {
+          app: APP_NAME,
+          version: 'unknown',
+          exportedAt: 'unknown (旧格式)',
+          isLegacy: true
+        };
+      }
+
+      // 统计各模块数据量
+      const stats = {
+        values: (data.values || []).length,
+        principles: (data.principles || []).length,
+        principles2: (data.principles2 || []).length,
+        income: (data.income || []).length,
+        expenses: (data.expenses || []).length,
+        goals: {
+          bucket: (data.bucket || []).length,
+          longterm: (data.longterm || []).length,
+          shortterm: (data.shortterm || []).length,
+          experiences: (data.experiences || []).length
+        },
+        visions: Object.keys(data.visions || {}).length,
+        travels: (data.travels || []).length,
+        timeline: (data.timeline || []).length
+      };
+
+      // 显示导入预览对话框
+      showImportPreview(data, stats, file);
+    } catch(err) {
+      toast('❌ 文件格式错误，无法解析');
+    }
+  };
+  r.readAsText(file);
+}
+
+function showImportPreview(data, stats, file) {
+  // 创建预览弹窗
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'import-preview-modal';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:420px">
+      <div class="modal-title">📥 导入数据预览</div>
+      <div style="font-size:13px;color:var(--slate-mid);margin-bottom:16px;">
+        <div style="background:#fef9e7;padding:12px;border-radius:8px;margin-bottom:16px;">
+          <div style="font-weight:600;color:#c9a227;margin-bottom:6px;">⚠️ 重要提醒</div>
+          <div>导入前系统会自动备份当前数据到本地，请放心操作。</div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <span style="color:var(--slate-light)">导出时间：</span>
+          <span style="font-weight:500">${data._meta.exportedAt}</span>
+        </div>
+        <div style="margin-bottom:12px;">
+          <span style="color:var(--slate-light)">数据版本：</span>
+          <span style="font-weight:500">v${data._meta.version}${data._meta.isLegacy ? ' (旧格式)' : ''}</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:600;color:var(--slate);margin-bottom:10px;">📊 数据统计</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="background:var(--cream);padding:10px;border-radius:8px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--sage);">${stats.values}</div>
+            <div style="font-size:11px;color:var(--slate-light)">价值观</div>
+          </div>
+          <div style="background:var(--cream);padding:10px;border-radius:8px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--rose);">${stats.principles + stats.principles2}</div>
+            <div style="font-size:11px;color:var(--slate-light)">原则</div>
+          </div>
+          <div style="background:var(--cream);padding:10px;border-radius:8px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--gold);">${stats.travels}</div>
+            <div style="font-size:11px;color:var(--slate-light)">旅行</div>
+          </div>
+          <div style="background:var(--cream);padding:10px;border-radius:8px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--sky);">${stats.visions}</div>
+            <div style="font-size:11px;color:var(--slate-light)">愿景</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;background:var(--cream);padding:10px;border-radius:8px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="color:var(--slate-light);font-size:12px;">财务记录</span>
+            <span style="font-weight:600;">${stats.income} 收入 / ${stats.expenses} 支出</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--slate-light);font-size:12px;">人生目标</span>
+            <span style="font-weight:600;">${stats.goals.bucket} 人生清单 / ${stats.goals.longterm} 长期 / ${stats.goals.shortterm} 短期</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:600;color:var(--slate);margin-bottom:10px;">导入模式</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" style="flex:1" onclick="doImport(false)" id="btn-merge">
+            🔄 合并模式<br><span style="font-size:11px;font-weight:normal;color:var(--slate-light)">保留现有数据，补充新数据</span>
+          </button>
+          <button class="btn btn-rose" style="flex:1" onclick="doImport(true)" id="btn-replace">
+            🔁 覆盖模式<br><span style="font-size:11px;font-weight:normal">完全替换现有数据</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content:center;">
+        <button class="btn btn-outline" onclick="closeImportPreview()">取消</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  // 存储待导入数据
+  window._pendingImportData = data;
+  window._pendingImportFile = file;
+}
+
+function closeImportPreview() {
+  const modal = document.getElementById('import-preview-modal');
+  if (modal) modal.remove();
+  window._pendingImportData = null;
+  window._pendingImportFile = null;
+}
+
+function doImport(replace) {
+  const data = window._pendingImportData;
+  if (!data) return;
+
+  // 导入前先备份当前数据
+  const backupData = {
+    _meta: {
+      app: APP_NAME,
+      version: APP_VERSION,
+      backupType: replace ? 'full-replace' : 'merge-backup',
+      backedUpAt: new Date().toISOString(),
+      importedFrom: data._meta?.exportedAt || 'unknown'
+    },
+    ...S
+  };
+
+  // 保存备份到 localStorage（最多保留3份）
+  const backups = JSON.parse(localStorage.getItem(APP_NAME + '_backups') || '[]');
+  backups.unshift(backupData);
+  if (backups.length > 3) backups.pop();
+  localStorage.setItem(APP_NAME + '_backups', JSON.stringify(backups));
+
+  // 执行导入
+  if (replace) {
+    // 覆盖模式：提取元数据后直接使用导入数据
+    const { _meta, ...importPayload } = data;
+    S = { ...S, ...importPayload };
+  } else {
+    // 合并模式
+    S = deepMerge(S, data);
+  }
+
+  save();
+  renderAll();
+  closeImportPreview();
+  toast('✅ 数据导入成功！（已自动备份）');
+}
+
+function importData(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  previewImport(f);
+  e.target.value = '';
+}
+
+function restoreBackup(index) {
+  const backups = JSON.parse(localStorage.getItem(APP_NAME + '_backups') || '[]');
+  if (!backups[index]) {
+    toast('❌ 备份不存在');
+    return;
+  }
+
+  const backup = backups[index];
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'restore-modal';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:400px">
+      <div class="modal-title">🔄 恢复备份</div>
+      <div style="margin:16px 0;">
+        <div style="background:var(--rose-pale);padding:16px;border-radius:8px;text-align:center;">
+          <div style="font-size:32px;margin-bottom:8px;">⏪</div>
+          <div style="color:var(--rose);font-weight:600;margin-bottom:4px;">确定要恢复此备份吗？</div>
+          <div style="color:var(--slate-mid);font-size:13px;">备份时间：${backup._meta.backedUpAt}</div>
+        </div>
+        <div style="margin-top:12px;padding:12px;background:var(--cream);border-radius:8px;font-size:13px;color:var(--slate-mid);">
+          ⚠️ 当前数据将被此备份替换，请确保已导出重要数据。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="document.getElementById('restore-modal').remove()">取消</button>
+        <button class="btn btn-rose" onclick="confirmRestore(${index})">确认恢复</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function confirmRestore(index) {
+  const backups = JSON.parse(localStorage.getItem(APP_NAME + '_backups') || '[]');
+  const backup = backups[index];
+  if (!backup) return;
+
+  // 恢复前先备份当前数据
+  const currentBackup = {
+    _meta: {
+      app: APP_NAME,
+      version: APP_VERSION,
+      backupType: 'pre-restore',
+      backedUpAt: new Date().toISOString()
+    },
+    ...S
+  };
+  backups.unshift(currentBackup);
+  if (backups.length > 3) backups.pop();
+  localStorage.setItem(APP_NAME + '_backups', JSON.stringify(backups));
+
+  // 恢复数据
+  const { _meta, ...data } = backup;
+  S = { ...getDefaultState(), ...data };
+  save();
+  renderAll();
+  document.getElementById('restore-modal').remove();
+  toast('✅ 已恢复到备份（' + new Date(backup._meta.backedUpAt).toLocaleString() + '）');
+}
+
+function showBackupList() {
+  const backups = JSON.parse(localStorage.getItem(APP_NAME + '_backups') || '[]');
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'backup-list-modal';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:440px">
+      <div class="modal-title">📦 数据备份历史</div>
+      <div style="margin:16px 0;">
+        <div style="background:var(--sage-pale);padding:12px;border-radius:8px;margin-bottom:16px;font-size:13px;color:var(--sage);">
+          💡 系统会自动保存最近 3 份备份，以便您在误操作后恢复数据。
+        </div>
+        ${backups.length === 0 ? `
+          <div style="text-align:center;padding:30px;color:var(--slate-light);">
+            <div style="font-size:40px;margin-bottom:12px;">📭</div>
+            <div>暂无备份记录</div>
+          </div>
+        ` : `
+          <div style="max-height:300px;overflow-y:auto;">
+            ${backups.map((b, i) => `
+              <div style="background:${i === 0 ? 'var(--gold-pale)' : 'var(--cream)'};padding:14px;border-radius:8px;margin-bottom:8px;border-left:3px solid ${i === 0 ? 'var(--gold)' : 'var(--cream-deep)'};">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div style="font-weight:600;color:var(--slate);font-size:14px;">
+                      ${i === 0 ? '🆕 最新' : '📋 备份 ' + (backups.length - i)}
+                    </div>
+                    <div style="font-size:12px;color:var(--slate-light);margin-top:2px;">
+                      ${new Date(b._meta.backedUpAt).toLocaleString()}
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <span style="font-size:11px;color:var(--slate-light);">${b._meta.backupType === 'merge-backup' ? '合并前' : b._meta.backupType === 'full-replace' ? '覆盖前' : b._meta.backupType === 'pre-restore' ? '恢复前' : '自动'}</span>
+                    <button class="btn btn-sm ${i === 0 ? 'btn-outline' : 'btn-sky'}" onclick="restoreBackup(${i})">恢复</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+      <div class="modal-footer" style="justify-content:center;">
+        <button class="btn btn-outline" onclick="document.getElementById('backup-list-modal').remove()">关闭</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+// ============================================================
+// NAV
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${tab}`).classList.add('active');
+  if (tab === 'finance') setTimeout(renderMonthGrid, 50);
+}
+
+// ============================================================
+// VALUES
+// ============================================================
+const VD = [
+  { id: 'freedom',    icon: '🦋', name: '自由' },
+  { id: 'security',   icon: '🛡', name: '安全感' },
+  { id: 'growth',     icon: '🌱', name: '成长' },
+  { id: 'love',       icon: '💗', name: '爱与陪伴' },
+  { id: 'adventure',  icon: '🏔', name: '冒险' },
+  { id: 'creativity', icon: '🎨', name: '创造力' },
+  { id: 'health',     icon: '💪', name: '健康' },
+  { id: 'wealth',     icon: '💰', name: '财富' },
+  { id: 'family',     icon: '👨‍👩‍👧', name: '家庭' },
+  { id: 'meaning',    icon: '🌟', name: '意义感' },
+  { id: 'simplicity', icon: '🍃', name: '简单' },
+  { id: 'excellence', icon: '🏆', name: '卓越' },
+  { id: 'harmony',    icon: '☯', name: '和谐' },
+  { id: 'curiosity',  icon: '🔭', name: '好奇心' },
+  { id: 'honesty',    icon: '🤝', name: '诚实' },
+  { id: 'joy',        icon: '🎉', name: '快乐' },
+];
+
+function renderValues() {
+  const grid = document.getElementById('value-grid');
+  grid.innerHTML = VD.map(v => {
+    const idx = S.values.indexOf(v.id);
+    const sel = idx !== -1;
+    return `<div class="value-card ${sel?'selected':''}" onclick="toggleV('${v.id}')" id="vc-${v.id}">
+      <div class="value-icon">${v.icon}</div>
+      <div class="value-name">${v.name}</div>
+      <div class="value-rank">${sel ? idx+1 : ''}</div>
+    </div>`;
+  }).join('');
+
+  const el = document.getElementById('selected-values-display');
+  if (!S.values.length) {
+    el.innerHTML = '<p style="font-size:13px;color:var(--slate-light)">点击上方卡片，选出最重要的 3-5 个价值观。选中后可拖拽调整顺序。</p>';
+  } else {
+    el.innerHTML = S.values.map((id, i) => {
+      const v = VD.find(x => x.id === id);
+      if (!v) return '';
+      return `<div class="ranked-item" draggable="true" data-id="${v.id}" data-index="${i}"
+        ondragstart="onValueDragStart(event)" ondragover="onValueDragOver(event)"
+        ondrop="onValueDrop(event)" ondragend="onValueDragEnd(event)">
+        <span class="rank-num">${i+1}</span>
+        <span class="ranked-icon">${v.icon}</span>
+        <span class="ranked-name">${v.name}</span>
+        <button class="ranked-remove" onclick="event.stopPropagation();toggleV('${v.id}')" title="移除">✕</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+let draggedValueIdx = null;
+
+function onValueDragStart(e) {
+  draggedValueIdx = parseInt(e.currentTarget.dataset.index);
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function onValueDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.currentTarget.classList.add('drag-over');
+}
+
+function onValueDrop(e) {
+  e.preventDefault();
+  const targetIdx = parseInt(e.currentTarget.dataset.index);
+  if (draggedValueIdx !== null && targetIdx !== draggedValueIdx) {
+    const arr = [...S.values];
+    const [moved] = arr.splice(draggedValueIdx, 1);
+    arr.splice(targetIdx, 0, moved);
+    S.values = arr;
+    save(); renderValues();
+  }
+}
+
+function onValueDragEnd(e) {
+  document.querySelectorAll('.ranked-item').forEach(el => {
+    el.classList.remove('dragging', 'drag-over');
+  });
+  draggedValueIdx = null;
+}
+
+function toggleV(id) {
+  const i = S.values.indexOf(id);
+  if (i !== -1) { S.values.splice(i, 1); }
+  else {
+    if (S.values.length >= 5) { toast('最多选 5 个'); return; }
+    S.values.push(id);
+  }
+  save(); renderValues();
+}
+
+// ============================================================
+// VISION SUB TABS
+// ============================================================
+function switchSub(el, panel) {
+  el.parentElement.querySelectorAll('.vision-sub-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.vision-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(panel).classList.add('active');
+  if (panel === 'vp-morning') renderTimeline();
+}
+
+// ============================================================
+// MOOD PICKER
+// ============================================================
+const MOODS = ['😊','😌','🥰','😎','🌊','🌿','☀️','🌙','💪','🎯'];
+
+function renderMoodPickers() {
+  document.querySelectorAll('.mood-picker[data-field]').forEach(el => {
+    const field = el.dataset.field;
+    const current = S[field] || MOODS[0];
+    el.innerHTML = MOODS.map(m =>
+      `<button class="mood-btn ${m===current?'active':''}" onclick="setMood('${field}','${m}')" title="${m}">${m}</button>`
+    ).join('');
+  });
+  // Timeline modal mood picker
+  const tlPicker = document.getElementById('mood-tl-picker');
+  if (tlPicker) {
+    tlPicker.innerHTML = MOODS.map(m =>
+      `<button class="mood-btn ${m===MOODS[0]?'active':''}" data-mood="${m}" onclick="selectTlMood(this,'${m}')" title="${m}">${m}</button>`
+    ).join('');
+  }
+}
+
+let selectedTlMood = MOODS[0];
+function selectTlMood(btn, mood) {
+  document.querySelectorAll('#mood-tl-picker .mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedTlMood = mood;
+}
+
+function setMood(field, mood) {
+  S[field] = mood;
+  save();
+  const el = document.querySelector(`.mood-picker[data-field="${field}"]`);
+  if (el) {
+    el.querySelectorAll('.mood-btn').forEach(b => {
+      b.classList.toggle('active', b.textContent === mood);
+    });
+  }
+}
+
+// ============================================================
+// TIMELINE
+// ============================================================
+function addTimelineItem() {
+  const time = document.getElementById('m-tl-time').value;
+  const content = document.getElementById('m-tl-content').value.trim();
+  if (!content || !time) { toast('请填写时间和内容'); return; }
+  if (!S.timeline) S.timeline = [];
+  S.timeline.push({ id: Date.now(), time, mood: selectedTlMood, content });
+  S.timeline.sort((a, b) => a.time.localeCompare(b.time));
+  save(); renderTimeline(); closeModal('modal-timeline');
+  document.getElementById('m-tl-content').value = '';
+  toast('✅ 已添加');
+}
+
+function delTimeline(id) {
+  S.timeline = S.timeline.filter(t => t.id !== id);
+  save(); renderTimeline();
+}
+
+function renderTimeline() {
+  const el = document.getElementById('timeline-display');
+  if (!el) return;
+  if (!S.timeline || !S.timeline.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">⏰</div><div class="empty-text">还没有时间线，点击右上角添加。</div></div>';
+    return;
+  }
+  el.innerHTML = `<div class="timeline-display">${S.timeline.map(t => `
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-time">${t.time}</div>
+      <div class="timeline-content">${esc(t.content)} <span class="timeline-mood">${t.mood || ''}</span></div>
+      <button class="timeline-remove" onclick="delTimeline(${t.id})">✕</button>
+    </div>`).join('')}</div>`;
+}
+
+// ============================================================
+// PRINCIPLES (simplified)
+// ============================================================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target===el) el.classList.remove('open'); });
+});
+
+function addPrinciple() {
+  const text = document.getElementById('m-p-text').value.trim();
+  if (!text) { toast('请输入原则内容'); return; }
+  S.principles.push({ id: Date.now(), text });
+  save(); renderPrinciples(); closeModal('modal-principle');
+  document.getElementById('m-p-text').value = '';
+  toast('✅ 已添加');
+}
+
+function delPrinciple(id) {
+  S.principles = S.principles.filter(p => p.id !== id);
+  save(); renderPrinciples();
+}
+
+function renderPrinciples() {
+  const el = document.getElementById('principles-list');
+  if (!S.principles.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🤝</div><div class="empty-text">还没有原则。添加第一条你们的共识吧。</div></div>';
+    return;
+  }
+  el.innerHTML = S.principles.map((p, i) => `
+    <div class="principle-item">
+      <div class="principle-num">${i+1}</div>
+      <div class="principle-body">
+        <div class="principle-text">${esc(p.text)}</div>
+      </div>
+      <div class="list-item-actions">
+        <button class="list-action-btn del" onclick="delPrinciple(${p.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// FINANCE - INCOME
+// ============================================================
+const OWNER_ICON = { self:'💃', spouse:'🕺', joint:'💑' };
+
+function addIncome() {
+  const name = document.getElementById('m-inc-name').value.trim();
+  const amt = parseFloat(document.getElementById('m-inc-amount').value);
+  if (!name || isNaN(amt) || amt < 0) { toast('请填写完整信息'); return; }
+  S.incomes.push({ id: Date.now(), name, amount: amt, owner: document.getElementById('m-inc-owner').value });
+  save(); renderFinance(); closeModal('modal-income');
+  document.getElementById('m-inc-name').value = '';
+  document.getElementById('m-inc-amount').value = '';
+  toast('✅ 已添加');
+}
+
+function delIncome(id) {
+  S.incomes = S.incomes.filter(x => x.id !== id);
+  save(); renderFinance();
+}
+
+function renderIncomes() {
+  const el = document.getElementById('income-list');
+  if (!S.incomes.length) { el.innerHTML = ''; document.getElementById('income-total').textContent = '¥ 0'; return; }
+  el.innerHTML = S.incomes.map(i => `
+  <div class="asset-row">
+    <div class="asset-icon" style="background:var(--sage-pale)">${OWNER_ICON[i.owner] || '💵'}</div>
+    <div class="asset-info">
+      <div class="asset-name">${esc(i.name)}</div>
+      <div class="asset-type-label">${i.owner==='self'?'我':i.owner==='spouse'?'配偶':'共同'}</div>
+    </div>
+    <div class="asset-amount" style="color:var(--sage)">¥ ${fmt(i.amount)}</div>
+    <div class="list-item-actions">
+      <button class="list-action-btn del" onclick="delIncome(${i.id})">🗑</button>
+    </div>
+  </div>`).join('');
+  document.getElementById('income-total').textContent = `¥ ${fmt(incomeTotal())}`;
+}
+
+// ============================================================
+// FINANCE - EXPENSES
+// ============================================================
+function addExpense() {
+  const name = document.getElementById('m-exp-name').value.trim();
+  const amt = parseFloat(document.getElementById('m-exp-amount').value);
+  if (!name || isNaN(amt) || amt < 0) { toast('请填写完整信息'); return; }
+  S.expenses.push({ id: Date.now(), name, amount: amt });
+  save(); renderFinance(); closeModal('modal-expense');
+  document.getElementById('m-exp-name').value = '';
+  document.getElementById('m-exp-amount').value = '';
+  toast('✅ 已添加');
+}
+
+function delExpense(id) {
+  S.expenses = S.expenses.filter(x => x.id !== id);
+  save(); renderFinance();
+}
+
+function renderExpenses() {
+  const el = document.getElementById('expense-list');
+  if (!S.expenses.length) { el.innerHTML = ''; document.getElementById('expense-total').textContent = '¥ 0'; return; }
+  el.innerHTML = S.expenses.map(e => `
+  <div class="asset-row">
+    <div class="asset-info">
+      <div class="asset-name">${esc(e.name)}</div>
+    </div>
+    <div class="asset-amount" style="color:var(--rose)">¥ ${fmt(e.amount)}<span style="font-size:11px;color:var(--slate-light)">/月</span></div>
+    <div class="list-item-actions">
+      <button class="list-action-btn del" onclick="delExpense(${i.id})">🗑</button>
+    </div>
+  </div>`).join('');
+  document.getElementById('expense-total').textContent = `¥ ${fmt(expenseTotal())}`;
+}
+
+// ============================================================
+// FINANCE - ASSETS
+// ============================================================
+const AT_META = {
+  cash:         { icon:'💵', bg:'var(--sage-pale)',  label:'现金/活期',    liquid:true },
+  fund:          { icon:'📈', bg:'var(--gold-pale)',  label:'基金/股票',    liquid:true },
+  bond:          { icon:'🏛', bg:'var(--slate-pale)', label:'债券/理财',    liquid:true },
+  housing_fund:  { icon:'🏦', bg:'var(--sky-pale)',    label:'公积金',       liquid:true, special:'housing' },
+  insurance:     { icon:'🛡', bg:'var(--sage-pale)',   label:'保险现金价值', liquid:true },
+  property:      { icon:'🏠', bg:'var(--cream-deep)', label:'不动产',       liquid:false },
+  debt:          { icon:'⚠️', bg:'var(--rose-pale)',  label:'负债/贷款',    liquid:false, negative:true },
+  other:         { icon:'📦', bg:'var(--slate-pale)', label:'其他',         liquid:false },
+};
+
+function addAsset() {
+  const name = document.getElementById('m-ast-name').value.trim();
+  const amt  = parseFloat(document.getElementById('m-ast-amount').value);
+  const type = document.getElementById('m-ast-type').value;
+  if (!name || isNaN(amt)) { toast('请填写完整信息'); return; }
+  S.assets.push({ id: Date.now(), name, type, amount: amt });
+  save(); renderAssets(); updateRunway(); closeModal('modal-asset');
+  document.getElementById('m-ast-name').value = '';
+  document.getElementById('m-ast-amount').value = '';
+  toast('✅ 已添加');
+}
+
+function delAsset(id) {
+  S.assets = S.assets.filter(a => a.id !== id);
+  save(); renderAssets(); updateRunway();
+}
+
+function renderAssets() {
+  const el = document.getElementById('assets-list');
+  if (!S.assets.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🏦</div><div class="empty-text">还没有资产记录</div></div>';
+    document.getElementById('liquid-total').textContent = '¥ 0';
+    document.getElementById('all-total').textContent = '¥ 0';
+    return;
+  }
+
+  const groups = {};
+  S.assets.forEach(a => {
+    const t = a.type || 'other';
+    if (!groups[t]) groups[t] = [];
+    groups[t].push(a);
+  });
+
+  const ORDER = ['cash','fund','bond','insurance','housing_fund','property','debt','other'];
+  let html = '';
+  ORDER.forEach(type => {
+    if (!groups[type]) return;
+    const meta = AT_META[type] || AT_META.other;
+    html += `<div class="asset-group">
+      <div class="asset-group-title">${meta.icon} ${meta.label}</div>
+      ${groups[type].map(a => `
+      <div class="asset-row">
+        <div class="asset-icon" style="background:${meta.bg}">${meta.icon}</div>
+        <div class="asset-info">
+          <div class="asset-name">${esc(a.name)}</div>
+          <div class="asset-type-label">${meta.label}</div>
+        </div>
+        <div class="asset-amount" style="color:${meta.negative?'var(--rose)':meta.liquid?'var(--sage)':'var(--gold)'}">
+          ${meta.negative?'-':''}¥ ${fmt(Math.abs(a.amount))}
+        </div>
+        <div class="list-item-actions">
+          <button class="list-action-btn del" onclick="delAsset(${a.id})">🗑</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  });
+
+  el.innerHTML = html;
+
+  const liquid = assetTotal(true, false) - assetDebtTotal();
+  const all = assetTotal(true, true) - assetDebtTotal();
+  document.getElementById('liquid-total').textContent = `¥ ${fmt(liquid)}`;
+  document.getElementById('all-total').textContent = `¥ ${fmt(all)}`;
+}
+
+function assetTotal(liquidOnly, includeProperty) {
+  return S.assets.filter(a => {
+    const m = AT_META[a.type];
+    if (!m) return false;
+    if (m.negative) return false;
+    if (liquidOnly && !m.liquid) return false;
+    if (!includeProperty && a.type === 'property') return false;
+    return true;
+  }).reduce((s,a) => s+a.amount, 0);
+}
+
+function assetDebtTotal() {
+  return S.assets.filter(a => AT_META[a.type]?.negative).reduce((s,a) => s+a.amount, 0);
+}
+
+// ============================================================
+// RUNWAY & FINANCE CALC
+// ============================================================
+function incomeTotal() { return S.incomes.reduce((s,i) => s+i.amount, 0); }
+function expenseTotal() { return S.expenses.reduce((s,e) => s+e.amount, 0); }
+
+function updateRunway() {
+  const inc = incomeTotal();
+  const exp = expenseTotal();
+  const liq = assetTotal(true, false) - assetDebtTotal();
+  const months = exp > 0 ? Math.floor(liq / exp) : null;
+  const surplus = inc - exp;
+
+  document.getElementById('runway-num').textContent = months !== null ? months : '--';
+  const badge = document.getElementById('runway-status');
+  if (months === null) {
+    badge.textContent = '请填写收入和支出';
+    badge.style.background = 'rgba(255,255,255,0.12)';
+  } else if (months >= 24) {
+    badge.innerHTML = '🟢 充裕 · 超过2年安全边际';
+    badge.style.background = 'rgba(122,158,142,0.25)';
+  } else if (months >= 12) {
+    badge.innerHTML = '🟡 稳健 · 约1年安全边际';
+    badge.style.background = 'rgba(201,169,110,0.25)';
+  } else if (months >= 6) {
+    badge.innerHTML = '🟠 警戒 · 需要关注';
+    badge.style.background = 'rgba(201,133,122,0.25)';
+  } else {
+    badge.innerHTML = '🔴 紧张 · 建议积极应对';
+    badge.style.background = 'rgba(220,38,38,0.2)';
+  }
+
+  document.getElementById('stat-monthly-expense').textContent = `¥${fmt(exp)}`;
+  document.getElementById('stat-monthly-income').textContent = `¥${fmt(inc)}`;
+  document.getElementById('stat-monthly-surplus').textContent = `¥${fmt(surplus)}`;
+  document.getElementById('stat-monthly-surplus').style.color = surplus >= 0 ? 'var(--sage)' : 'var(--rose)';
+  document.getElementById('stat-annual-surplus').textContent = `¥${fmt(surplus * 12)}`;
+  document.getElementById('stat-annual-surplus').style.color = surplus >= 0 ? 'var(--sage)' : 'var(--rose)';
+
+  const target = S.targetRunway || 24;
+  document.getElementById('target-display').textContent = target;
+  document.getElementById('f-target-runway').value = target;
+  const pct = months !== null ? Math.min(100, (months / target) * 100) : 0;
+  const bar = document.getElementById('freedom-bar');
+  bar.style.width = pct + '%';
+  bar.className = pct >= 100 ? 'progress-fill prog-sage' : pct >= 60 ? 'progress-fill prog-gold' : 'progress-fill prog-rose';
+  document.getElementById('freedom-label').textContent = months !== null ? `${months} / ${target} 个月` : `-- / ${target} 个月`;
+}
+
+function updateRunwayTarget(v) {
+  S.targetRunway = parseInt(v);
+  document.getElementById('target-display').textContent = v;
+  save();
+  updateRunway();
+}
+
+// ============================================================
+// MONTH GRID
+// ============================================================
+const MONTH_NAMES = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+function renderMonthGrid() {
+  const el = document.getElementById('month-grid');
+  const inc = incomeTotal();
+  const exp = expenseTotal();
+  const surplus = inc - exp;
+  const now = new Date();
+  const curM = now.getMonth() + 1;
+
+  el.innerHTML = MONTH_NAMES.map((m, i) => {
+    const mNum = i + 1;
+    const isCurrent = mNum === curM;
+    const cls = isCurrent ? 'current' : '';
+    const balCls = surplus >= 0 ? 'pos' : 'neg';
+    return `<div class="month-cell ${cls}" title="${new Date().getFullYear()}年${m}">
+      <span class="month-name">${m}</span>
+      <span class="month-balance ${balCls}">${surplus>=0?'+':''}¥${fmt(surplus)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// UNIFIED GOALS SYSTEM
+// ============================================================
+let activeGoalCat = 'bucket';
+let updatingGoalId = null;
+let updatingGoalCat = null;
+let markingDoneGoalId = null;
+let markingDoneCat = null;
+
+// Switch category
+function switchGoalCat(el, cat) {
+  activeGoalCat = cat;
+  document.querySelectorAll('.goal-cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.goals-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`goals-${cat}`).classList.add('active');
+}
+
+// ---- Bucket List ----
+function addBucketItem() {
+  const title = document.getElementById('m-bucket-title')?.value?.trim();
+  if (!title) { toast('请输入内容'); return; }
+  S.bucket.push({ id: Date.now(), title, done: false, created: today() });
+  save(); renderBucket(); closeModal('modal-bucket');
+  const el = document.getElementById('m-bucket-title');
+  if (el) el.value = '';
+  toast('✅ 已添加');
+}
+
+function toggleBucket(id) {
+  const item = S.bucket.find(x => x.id === id);
+  if (item) { item.done = !item.done; save(); renderBucket(); }
+}
+
+function delBucket(id) {
+  S.bucket = S.bucket.filter(x => x.id !== id);
+  save(); renderBucket();
+}
+
+function renderBucket() {
+  const el = document.getElementById('bucket-list');
+  const done = S.bucket.filter(x => x.done).length;
+  const total = S.bucket.length;
+  const cntEl = document.getElementById('cnt-bucket');
+  if (cntEl) cntEl.textContent = total > 0 ? `（${done}/${total}）` : '';
+  if (!total) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🗺</div><div class="empty-text">还没有必做清单。添加第一件这辈子一定要完成的事吧。</div></div>';
+    return;
+  }
+  el.innerHTML = S.bucket.map(item => `
+    <div class="check-item">
+      <div class="list-item-check ${item.done?'checked':''}" onclick="toggleBucket(${item.id})">
+        ${item.done ? '✓' : ''}
+      </div>
+      <div class="check-item-body ${item.done?'checked':''}">${esc(item.title)}</div>
+      <div class="check-item-actions">
+        <button class="list-action-btn del" onclick="delBucket(${item.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// ---- Long-term Goals ----
+function addLongtermGoal() {
+  const title = document.getElementById('m-lt-title')?.value?.trim();
+  if (!title) { toast('请输入目标名称'); return; }
+  const desc = document.getElementById('m-lt-desc')?.value?.trim() || '';
+  const pct = parseInt(document.getElementById('m-lt-pct')?.value) || 0;
+  S.longterm.push({
+    id: Date.now(), title, desc,
+    progress: pct, done: false,
+    milestones: pct > 0 ? [{ date: today(), note: `初始：${pct}%` }] : [],
+    created: today(),
+  });
+  save(); renderLongterm(); closeModal('modal-longterm');
+  const ids = ['m-lt-title','m-lt-desc','m-lt-pct'];
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  toast('✅ 已添加');
+}
+
+function addShorttermGoal() {
+  const title = document.getElementById('m-st-title')?.value?.trim();
+  if (!title) { toast('请输入目标名称'); return; }
+  const desc = document.getElementById('m-st-desc')?.value?.trim() || '';
+  const pct = parseInt(document.getElementById('m-st-pct')?.value) || 0;
+  const dueDate = document.getElementById('m-st-due')?.value || '';
+  S.shortterm.push({
+    id: Date.now(), title, desc,
+    progress: pct, done: false,
+    dueDate: dueDate || null,
+    milestones: pct > 0 ? [{ date: today(), note: `初始：${pct}%` }] : [],
+    created: today(),
+  });
+  save(); renderShortterm(); closeModal('modal-shortterm');
+  ['m-st-title','m-st-desc','m-st-pct'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  const dueEl = document.getElementById('m-st-due');
+  if (dueEl) dueEl.value = '';
+  toast('✅ 已添加');
+}
+
+function openLongtermUpdate(id) { openGoalUpdate(id, 'longterm'); }
+function openShorttermUpdate(id) { openGoalUpdate(id, 'shortterm'); }
+
+function openGoalUpdate(id, cat) {
+  updatingGoalId = id; updatingGoalCat = cat;
+  const list = S[cat] || [];
+  const g = list.find(x => x.id === id);
+  if (!g) return;
+  document.getElementById('modal-gu-title').textContent = `更新「${g.title}」`;
+  document.getElementById('m-gu-pct').value = g.progress;
+  document.getElementById('m-gu-note').value = '';
+  openModal('modal-goal-update');
+}
+
+function confirmGoalUpdate() {
+  const pct = parseInt(document.getElementById('m-gu-pct').value);
+  if (isNaN(pct)) { toast('请输入进度'); return; }
+  const note = document.getElementById('m-gu-note').value.trim();
+  const list = S[updatingGoalCat] || [];
+  const g = list.find(x => x.id === updatingGoalId);
+  if (!g) return;
+  g.progress = Math.max(0, Math.min(100, pct));
+  if (note) g.milestones.push({ date: today(), note: `${pct}% ${note}` });
+  save();
+  if (updatingGoalCat === 'longterm') renderLongterm();
+  else renderShortterm();
+  closeModal('modal-goal-update');
+  toast('✅ 进度已更新');
+}
+
+function markGoalDone(id, cat) {
+  markingDoneGoalId = id; markingDoneCat = cat;
+  document.getElementById('m-goal-done-note').value = '';
+  openModal('modal-goal-done');
+}
+
+function confirmGoalDone() {
+  const note = document.getElementById('m-goal-done-note').value.trim();
+  const list = S[markingDoneCat] || [];
+  const g = list.find(x => x.id === markingDoneGoalId);
+  if (!g) return;
+  g.done = true;
+  g.progress = 100;
+  if (note) g.milestones.push({ date: today(), note: `✅ 完成：${note}` });
+  save();
+  if (markingDoneCat === 'longterm') renderLongterm();
+  else renderShortterm();
+  closeModal('modal-goal-done');
+  toast('🎉 恭喜完成！');
+}
+
+function delGoal(id, cat) {
+  S[cat] = (S[cat] || []).filter(x => x.id !== id);
+  save();
+  if (cat === 'longterm') renderLongterm();
+  else renderShortterm();
+}
+
+function renderGoalCard(g, cat) {
+  const col = g.progress >= 80 ? 'var(--sage)' : g.progress >= 40 ? 'var(--gold)' : 'var(--rose)';
+  const recent = g.milestones[g.milestones.length - 1];
+
+  // Due date warning for shortterm
+  let dueBadge = '';
+  if (cat === 'shortterm' && g.dueDate && !g.done) {
+    const due = new Date(g.dueDate);
+    const now = new Date();
+    const diffDays = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) {
+      dueBadge = `<span class="badge badge-rose" style="margin-left:6px">⚠️ 已逾期 ${Math.abs(diffDays)} 天</span>`;
+    } else if (diffDays <= 14) {
+      dueBadge = `<span class="badge badge-gold" style="margin-left:6px">⏰ ${diffDays === 0 ? '今天到期' : `还有 ${diffDays} 天`}</span>`;
+    } else {
+      dueBadge = `<span class="badge badge-slate" style="margin-left:6px">📅 ${g.dueDate}</span>`;
+    }
+  } else if (cat === 'shortterm' && g.dueDate && g.done) {
+    dueBadge = `<span class="badge badge-sage" style="margin-left:6px">✅ 已完成</span>`;
+  }
+
+  return `<div class="goal-card ${g.done?'done':''}">
+    <div class="goal-header">
+      <div class="goal-title-wrap">
+        <div class="goal-title ${g.done?'done':''}">${esc(g.title)}${dueBadge}</div>
+        ${g.desc ? `<div class="goal-desc">${esc(g.desc)}</div>` : ''}
+      </div>
+      <div class="goal-actions">
+        ${!g.done ? `<button class="btn btn-outline btn-xs" onclick="markGoalDone(${g.id},'${cat}')">✅ 完成</button>` : '<span class="badge badge-sage">✅ 已完成</span>'}
+        ${!g.done ? `<button class="btn btn-outline btn-xs" onclick="open${cat==='longterm'?'Longterm':'Shortterm'}Update(${g.id})">📈 ${g.progress}%</button>` : ''}
+        <button class="list-action-btn del" onclick="delGoal(${g.id},'${cat}')">🗑</button>
+      </div>
+    </div>
+    ${!g.done ? `
+    <div class="goal-progress-wrap">
+      <div class="goal-progress-bar">
+        <div class="goal-progress-fill" style="width:${g.progress}%;background:${col}"></div>
+      </div>
+      <div class="goal-pct" style="color:${col}">${g.progress}%</div>
+    </div>` : ''}
+    ${g.milestones && g.milestones.length ? `<div>
+      <div style="font-size:11px;font-weight:600;color:var(--slate-light);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">更新记录</div>
+      ${[...g.milestones].reverse().slice(0,3).map(m => `
+      <div class="milestone-entry">
+        <div class="milestone-dot"></div>
+        <div class="milestone-date">${m.date}</div>
+        <div class="milestone-text">${esc(m.note)}</div>
+      </div>`).join('')}
+    </div>` : ''}
+  </div>`;
+}
+
+function renderLongterm() {
+  const el = document.getElementById('longterm-list');
+  const total = S.longterm?.length || 0;
+  const done = S.longterm?.filter(x => x.done).length || 0;
+  const cntEl = document.getElementById('cnt-longterm');
+  if (cntEl) cntEl.textContent = total > 0 ? `（${done}/${total}）` : '';
+  if (!total) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-text">还没有长期目标。添加一个1年以上的人生目标吧。</div></div>';
+    return;
+  }
+  // Sort: active first, then by progress
+  const sorted = [...S.longterm].sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return b.progress - a.progress;
+  });
+  el.innerHTML = sorted.map(g => renderGoalCard(g, 'longterm')).join('');
+}
+
+function renderShortterm() {
+  const el = document.getElementById('shortterm-list');
+  const total = S.shortterm?.length || 0;
+  const done = S.shortterm?.filter(x => x.done).length || 0;
+  const cntEl = document.getElementById('cnt-shortterm');
+  if (cntEl) cntEl.textContent = total > 0 ? `（${done}/${total}）` : '';
+  if (!total) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔥</div><div class="empty-text">还没有短期目标。添加一个今年或本季度想达成的事吧。</div></div>';
+    return;
+  }
+  const sorted = [...S.shortterm].sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    // Overdue items first
+    const now = new Date();
+    const aOverdue = a.dueDate && new Date(a.dueDate) < now && !a.done;
+    const bOverdue = b.dueDate && new Date(b.dueDate) < now && !b.done;
+    if (aOverdue !== bOverdue) return aOverdue ? -1 : 1;
+    // Then by due date ascending
+    if (a.dueDate && b.dueDate) return new Date(a.dueDate) - new Date(b.dueDate);
+    if (a.dueDate) return -1;
+    if (b.dueDate) return 1;
+    return b.progress - a.progress;
+  });
+  el.innerHTML = sorted.map(g => renderGoalCard(g, 'shortterm')).join('');
+}
+
+// ---- Experiences ----
+function addExperience() {
+  const title = document.getElementById('m-exp-title')?.value?.trim();
+  if (!title) { toast('请输入内容'); return; }
+  S.experiences.push({ id: Date.now(), title, tried: false, created: today() });
+  save(); renderExperiences(); closeModal('modal-experiences');
+  const el = document.getElementById('m-exp-title');
+  if (el) el.value = '';
+  toast('✅ 已添加');
+}
+
+function toggleExperience(id) {
+  const item = S.experiences.find(x => x.id === id);
+  if (item) { item.tried = !item.tried; save(); renderExperiences(); }
+}
+
+function delExperience(id) {
+  S.experiences = S.experiences.filter(x => x.id !== id);
+  save(); renderExperiences();
+}
+
+function renderExperiences() {
+  const el = document.getElementById('experiences-list');
+  const total = S.experiences?.length || 0;
+  const tried = S.experiences?.filter(x => x.tried).length || 0;
+  const cntEl = document.getElementById('cnt-experiences');
+  if (cntEl) cntEl.textContent = total > 0 ? `（${tried}/${total}）` : '';
+  if (!total) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">✨</div><div class="empty-text">还没有想尝试的事。添加一个想体验的想法吧。</div></div>';
+    return;
+  }
+  el.innerHTML = S.experiences.map(item => `
+    <div class="check-item">
+      <div class="list-item-check ${item.tried?'checked':''}" onclick="toggleExperience(${item.id})">
+        ${item.tried ? '✓' : ''}
+      </div>
+      <div class="check-item-body ${item.tried?'checked':''}">${esc(item.title)}</div>
+      <div class="check-item-actions">
+        <button class="list-action-btn del" onclick="delExperience(${item.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// REVIEW
+// ============================================================
+function getCurReviewKey() {
+  if (!S.curReview) {
+    const now = new Date();
+    S.curReview = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    save();
+  }
+  return S.curReview;
+}
+
+function chgRevMonth(dir) {
+  const [y, m] = getCurReviewKey().split('-').map(Number);
+  const d = new Date(y, m - 1 + dir, 1);
+  S.curReview = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  save(); loadReview();
+}
+
+function loadReview() {
+  const key = getCurReviewKey();
+  const [y, m] = key.split('-').map(Number);
+  const names = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  document.getElementById('rev-month-label').textContent = `${y} 年 ${names[m-1]}`;
+  const r = S.reviews[key] || {};
+  ['achieve','diverge','focus','gratitude'].forEach(k => {
+    const el = document.getElementById(`f-rev-${k}`);
+    if (el) el.value = r[k] || '';
+  });
+}
+
+function renderReviewHistory() {
+  const el = document.getElementById('rev-history');
+  const entries = Object.entries(S.reviews)
+    .filter(([,v]) => v.achieve || v.diverge || v.focus || v.gratitude)
+    .sort(([a],[b]) => b.localeCompare(a))
+    .filter(([k]) => k !== getCurReviewKey());
+  if (!entries.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">保存几个月后，历史复盘会出现在这里。</div></div>';
+    return;
+  }
+  const names = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  el.innerHTML = entries.map(([k, v]) => {
+    const [y, m] = k.split('-').map(Number);
+    return `<div class="yearly-review-item">
+      <div class="yearly-review-header">
+        <span class="font-serif fw-600" style="font-size:15px">${y} 年 ${names[m-1]}</span>
+        <button class="btn btn-outline btn-sm" onclick="jumpToReview('${k}')">查看</button>
+      </div>
+      ${v.achieve ? `<div style="font-size:13px;color:var(--slate-mid);margin-bottom:3px"><span style="color:var(--rose)">🌸 </span>${esc(v.achieve.slice(0,80))}${v.achieve.length>80?'…':''}</div>` : ''}
+      ${v.focus ? `<div style="font-size:13px;color:var(--slate-mid)"><span style="color:var(--gold)">🎯 </span>${esc(v.focus.slice(0,80))}${v.focus.length>80?'…':''}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function jumpToReview(k) {
+  S.curReview = k; save(); loadReview(); window.scrollTo(0, 0);
+}
+
+function updateReviewStats() {
+  const count = Object.keys(S.reviews).filter(k => S.reviews[k]?.achieve).length;
+  const doneGoals = [
+    ...(S.longterm || []),
+    ...(S.shortterm || []),
+  ].filter(g => g.done).length;
+  const now = new Date();
+  const yearSavings = (incomeTotal() - expenseTotal()) * 12;
+  document.getElementById('rev-year-reviews').textContent = count;
+  document.getElementById('rev-year-complete').textContent = doneGoals;
+  document.getElementById('rev-year-savings').textContent = `¥${fmt(yearSavings)}`;
+}
+
+// ============================================================
+// TRAVEL MAP
+// ============================================================
+const REGION_COORDS = {
+  namerica: { x: 160, y: 110, label: '北美' },
+  samerica: { x: 185, y: 290, label: '南美' },
+  europe:   { x: 465, y: 75,  label: '欧洲' },
+  africa:   { x: 465, y: 190, label: '非洲' },
+  asia:     { x: 660, y: 120, label: '亚洲' },
+  oceania:  { x: 805, y: 345, label: '澳洲' },
+  japan:    { x: 855, y: 118, label: '日本' },
+  uk:       { x: 418, y: 82,  label: '英国' },
+};
+
+const TRAVEL_TYPE_ICON = {
+  city: '🏙', nature: '🏔', beach: '🏖', roadtrip: '🚗',
+  adventure: '⛺', cultural: '🏛', other: '✨',
+};
+
+function addTravelEntry() {
+  const name = document.getElementById('m-travel-name')?.value?.trim();
+  const date = document.getElementById('m-travel-date')?.value || '';
+  const type = document.getElementById('m-travel-type')?.value || 'city';
+  const region = document.getElementById('m-travel-region')?.value || '';
+  const notes = document.getElementById('m-travel-notes')?.value?.trim() || '';
+  if (!name) { toast('请输入目的地名称'); return; }
+  if (!S.travels) S.travels = [];
+  S.travels.push({ id: Date.now(), name, date, type, region, notes, photos: [] });
+  save();
+  renderTravel(); renderMapPins();
+  closeModal('modal-travel');
+  ['m-travel-name','m-travel-notes'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  const dateEl = document.getElementById('m-travel-date');
+  if (dateEl) dateEl.value = '';
+  const regionEl = document.getElementById('m-travel-region');
+  if (regionEl) regionEl.value = '';
+  toast('✅ 已添加');
+}
+
+function delTravel(id) {
+  S.travels = (S.travels || []).filter(t => t.id !== id);
+  save(); renderTravel(); renderMapPins();
+}
+
+function addPhotoToTravel(travelId) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.multiple = false;
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const travels = S.travels || [];
+      const t = travels.find(x => x.id === travelId);
+      if (!t) return;
+      if (!t.photos) t.photos = [];
+      // Limit to 5 photos per entry
+      if (t.photos.length >= 5) { toast('最多上传 5 张照片'); return; }
+      t.photos.push({ id: Date.now(), data: ev.target.result });
+      save(); renderTravel();
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+function removePhoto(travelId, photoId) {
+  const t = (S.travels || []).find(x => x.id === travelId);
+  if (!t) return;
+  t.photos = (t.photos || []).filter(p => p.id !== photoId);
+  save(); renderTravel();
+}
+
+function lightboxPhoto(data) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10000;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  overlay.onclick = () => overlay.remove();
+  const img = document.createElement('img');
+  img.src = data;
+  img.style.cssText = 'max-width:90vw;max-height:90vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.5)';
+  overlay.appendChild(img);
+  document.body.appendChild(overlay);
+}
+
+function renderTravel() {
+  const el = document.getElementById('travel-list');
+  const travels = S.travels || [];
+  const badge = document.getElementById('travel-count-badge');
+  if (badge) badge.textContent = travels.length;
+
+  if (!travels.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">✈️</div><div class="empty-text" style="font-family:\'Caveat\', cursive;font-size:16px;">还没有旅行记录哦～添加你们去过的第一个目的地吧！</div></div>';
+    return;
+  }
+
+  // Sort by date descending
+  const sorted = [...travels].sort((a, b) => {
+    if (!a.date && !b.date) return 0;
+    if (!a.date) return 1;
+    if (!b.date) return -1;
+    return b.date.localeCompare(a.date);
+  });
+
+  el.innerHTML = sorted.map(t => {
+    const icon = TRAVEL_TYPE_ICON[t.type] || '🌍';
+    const regionLabel = t.region ? (REGION_COORDS[t.region]?.label || '') : '';
+    const photos = (t.photos || []).map(p =>
+      `<img class="travel-photo" src="${p.data}" onclick="lightboxPhoto('${p.data}')" alt="${esc(t.name)}">`
+    ).join('');
+    const addPhotoBtn = `<div class="travel-photo-add" onclick="addPhotoToTravel(${t.id})" title="上传照片">
+      <span>📷</span><span style="font-size:10px;display:block;margin-top:2px">照片</span>
+    </div>`;
+
+    return `<div class="travel-entry">
+      <div class="travel-photos" style="width:110px;height:120px;background:linear-gradient(135deg,#f5e6d3,#e8dcd0);display:flex;align-items:center;justify-content:center;border-right:3px solid #fdfbf7;flex-shrink:0;">
+        <span style="font-size:48px">${icon}</span>
+      </div>
+      <div style="padding:14px 16px 14px 12px;display:flex;flex-direction:column;justify-content:center;min-height:120px;">
+        <div class="travel-entry-header">
+          <div>
+            <div class="travel-entry-title">${esc(t.name)}</div>
+            ${regionLabel || t.date ? `<div class="travel-entry-date">${[regionLabel, t.date ? '出发 ' + t.date : ''].filter(Boolean).join(' · ')}</div>` : ''}
+          </div>
+          <div class="travel-entry-actions">
+            <button class="list-action-btn del" onclick="delTravel(${t.id})">🗑</button>
+          </div>
+        </div>
+        ${t.notes ? `<div class="travel-entry-notes">${esc(t.notes)}</div>` : ''}
+        <div class="travel-photos">
+          ${photos}
+          ${(t.photos || []).length < 5 ? addPhotoBtn : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMapPins() {
+  const pinsGroup = document.getElementById('map-pins');
+  if (!pinsGroup) return;
+  const travels = S.travels || [];
+
+  // Count visits per region
+  const regionCounts = {};
+  travels.forEach(t => {
+    if (t.region) regionCounts[t.region] = (regionCounts[t.region] || 0) + 1;
+  });
+
+  // Mark visited regions
+  const landPaths = document.querySelectorAll('.map-land path');
+  landPaths.forEach(p => {
+    let isVisited = false;
+    for (const [reg, coord] of Object.entries(REGION_COORDS)) {
+      if (regionCounts[reg]) {
+        // Simple heuristic: check if path center matches region
+        const box = p.getBBox();
+        const cx = box.x + box.width / 2;
+        const cy = box.y + box.height / 2;
+        const dist = Math.hypot(cx - coord.x, cy - coord.y);
+        if (dist < 200) {
+          p.classList.add('visited');
+          isVisited = true;
+        }
+      }
+    }
+    if (!isVisited) p.classList.remove('visited');
+  });
+
+  // Render pin dots for each region with visits - 手账风格
+  let pinsHtml = '';
+  for (const [reg, count] of Object.entries(regionCounts)) {
+    const coord = REGION_COORDS[reg];
+    if (!coord) continue;
+    const visits = travels.filter(t => t.region === reg);
+    const label = visits.length > 1 ? `${coord.label}×${visits.length}` : coord.label;
+    pinsHtml += `<g class="pin" onclick="showRegionTravels('${reg}')">
+      <circle class="map-pin-dot pin-glow" cx="${coord.x}" cy="${coord.y}" r="14" opacity="0.3"/>
+      <circle class="map-pin-dot" cx="${coord.x}" cy="${coord.y}" r="9"/>
+      <circle class="map-pin-inner" cx="${coord.x}" cy="${coord.y}" r="3.5"/>
+      <text class="map-pin-label" x="${coord.x}" y="${coord.y - 15}">${label}</text>
+    </g>`;
+  }
+  pinsGroup.innerHTML = pinsHtml;
+}
+
+function showRegionTravels(region) {
+  const travels = (S.travels || []).filter(t => t.region === region);
+  if (!travels.length) return;
+  const names = travels.map(t => t.name).join('、');
+  const coord = REGION_COORDS[region];
+  toast(`📍 ${coord?.label || region}：${names}`);
+}
+
+// Render map when travel tab is opened
+const origSwitchTab = switchTab;
+switchTab = function(tab) {
+  origSwitchTab(tab);
+  if (tab === 'travel') {
+    renderTravel();
+    renderMapPins();
+  }
+};
+function fmt(n) {
+  n = Math.round(n);
+  if (Math.abs(n) >= 10000) return (n / 10000).toFixed(1) + 'w';
+  return n.toLocaleString('zh-CN');
+}
+
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function loadField(id) {
+  const map = {
+    'f-mission': 'mission',
+    'f-vision-morning': 'visionMorning',
+    'f-vision-work': 'visionWork',
+    'f-vision-home': 'visionHome',
+    'f-vision-us': 'visionUs',
+    'f-finance-notes': 'financeNotes',
+  };
+  const key = map[id];
+  if (!key) return;
+  const el = document.getElementById(id);
+  if (el && S[key] !== undefined) el.value = S[key];
+}
+
+function loadAllFields() {
+  ['f-mission','f-vision-morning','f-vision-work','f-vision-home','f-vision-us','f-finance-notes'].forEach(loadField);
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+  loadAllFields();
+  renderValues();
+  renderMoodPickers();
+  renderTimeline();
+  renderPrinciples();
+  renderFinance();
+  renderGoals();
+  renderTravel();
+  loadReview();
+  renderReviewHistory();
+  updateReviewStats();
+}
+
+function renderFinance() {
+  renderIncomes();
+  renderExpenses();
+  renderAssets();
+  updateRunway();
+  renderMonthGrid();
+}
+
+function renderGoals() {
+  renderBucket();
+  renderLongterm();
+  renderShortterm();
+  renderExperiences();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+load();
+renderAll();
+
+// Update expense list delete button (fix inline template)
+function delExpense(id) {
+  S.expenses = S.expenses.filter(x => x.id !== id);
+  save(); renderFinance();
+}
+</script>
+</body>
+</html>
